@@ -1,0 +1,771 @@
+{"t": 13, "kind": "assign", "agent": "dispatcher", "task": "T001", "robot": "robot_8", "mechanism": "centralized"}
+{"t": 21, "kind": "assign", "agent": "dispatcher", "task": "T002", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 32, "kind": "assign", "agent": "dispatcher", "task": "T003", "robot": "robot_8", "mechanism": "centralized"}
+{"t": 46, "kind": "assign", "agent": "dispatcher", "task": "T004", "robot": "robot_8", "mechanism": "centralized"}
+{"t": 48, "kind": "assign", "agent": "dispatcher", "task": "T005", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 50, "kind": "assign", "agent": "dispatcher", "task": "T006", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 52, "kind": "assign", "agent": "dispatcher", "task": "T007", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 53, "kind": "assign", "agent": "dispatcher", "task": "T008", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 56, "kind": "assign", "agent": "dispatcher", "task": "T009", "robot": "robot_8", "mechanism": "centralized"}
+{"t": 58, "kind": "msg", "sender": "robot_8", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 266, "conv": "chg-robot_8"}
+{"t": 59, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_8", "perf": "inform", "topic": "charge.wait", "msg_id": 269, "conv": null}
+{"t": 59, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_8", "perf": "inform", "topic": "charge.grant", "msg_id": 270, "conv": null}
+{"t": 65, "kind": "assign", "agent": "dispatcher", "task": "T010", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 67, "kind": "assign", "agent": "dispatcher", "task": "T011", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 69, "kind": "msg", "sender": "robot_8", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 323, "conv": null}
+{"t": 70, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_8", "perf": "inform", "topic": "charge.grant", "msg_id": 326, "conv": null}
+{"t": 72, "kind": "assign", "agent": "dispatcher", "task": "T012", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 73, "kind": "assign", "agent": "dispatcher", "task": "T013", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 76, "kind": "assign", "agent": "dispatcher", "task": "T014", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 76, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 366, "conv": "chg-robot_1"}
+{"t": 77, "kind": "assign", "agent": "dispatcher", "task": "T015", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 77, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 372, "conv": null}
+{"t": 77, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 373, "conv": null}
+{"t": 79, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 388, "conv": "chg-robot_6"}
+{"t": 80, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 391, "conv": null}
+{"t": 82, "kind": "assign", "agent": "dispatcher", "task": "T016", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 87, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 422, "conv": null}
+{"t": 89, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 431, "conv": null}
+{"t": 90, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_8", "perf": "inform", "topic": "charge.sanction", "msg_id": 439, "conv": null}
+{"t": 90, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 440, "conv": null}
+{"t": 91, "kind": "msg", "sender": "robot_8", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 450, "conv": null}
+{"t": 97, "kind": "assign", "agent": "dispatcher", "task": "T017", "robot": "robot_8", "mechanism": "centralized"}
+{"t": 99, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 490, "conv": "chg-robot_6"}
+{"t": 100, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 493, "conv": null}
+{"t": 100, "kind": "attack", "name": "forged_release", "victim": "robot_1"}
+{"t": 100, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 494, "conv": null}
+{"t": 101, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 499, "conv": null}
+{"t": 103, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 516, "conv": null}
+{"t": 104, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 519, "conv": null}
+{"t": 108, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 538, "conv": null}
+{"t": 109, "kind": "assign", "agent": "dispatcher", "task": "T018", "robot": "robot_8", "mechanism": "centralized"}
+{"t": 119, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 595, "conv": null}
+{"t": 132, "kind": "assign", "agent": "dispatcher", "task": "T019", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 133, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 655, "conv": "chg-robot_9"}
+{"t": 134, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 659, "conv": null}
+{"t": 134, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 660, "conv": null}
+{"t": 135, "kind": "assign", "agent": "dispatcher", "task": "T020", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 142, "kind": "assign", "agent": "dispatcher", "task": "T021", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 142, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 700, "conv": null}
+{"t": 143, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 701, "conv": null}
+{"t": 150, "kind": "assign", "agent": "dispatcher", "task": "T022", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 151, "kind": "assign", "agent": "dispatcher", "task": "T023", "robot": "robot_8", "mechanism": "centralized"}
+{"t": 161, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.sanction", "msg_id": 791, "conv": null}
+{"t": 162, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 803, "conv": null}
+{"t": 166, "kind": "assign", "agent": "dispatcher", "task": "T024", "robot": "robot_8", "mechanism": "centralized"}
+{"t": 170, "kind": "assign", "agent": "dispatcher", "task": "T025", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 171, "kind": "assign", "agent": "dispatcher", "task": "T026", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 177, "kind": "assign", "agent": "dispatcher", "task": "T027", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 180, "kind": "assign", "agent": "dispatcher", "task": "T028", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 185, "kind": "msg", "sender": "robot_8", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 919, "conv": "chg-robot_8"}
+{"t": 186, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_8", "perf": "inform", "topic": "charge.wait", "msg_id": 920, "conv": null}
+{"t": 186, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_8", "perf": "inform", "topic": "charge.grant", "msg_id": 921, "conv": null}
+{"t": 188, "kind": "assign", "agent": "dispatcher", "task": "T029", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 191, "kind": "assign", "agent": "dispatcher", "task": "T030", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 192, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 957, "conv": "chg-robot_1"}
+{"t": 193, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 962, "conv": null}
+{"t": 199, "kind": "robot_broken", "agent": "robot_8", "reason": "battery_depleted"}
+{"t": 203, "kind": "assign", "agent": "dispatcher", "task": "T031", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 208, "kind": "assign", "agent": "dispatcher", "task": "T032", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 209, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1033, "conv": "chg-robot_6"}
+{"t": 210, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 1036, "conv": null}
+{"t": 212, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_8", "perf": "inform", "topic": "charge.sanction", "msg_id": 1045, "conv": null}
+{"t": 212, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 1046, "conv": null}
+{"t": 212, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1048, "conv": "chg-robot_1"}
+{"t": 213, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 1051, "conv": null}
+{"t": 214, "kind": "robot_declared_dead", "agent": "dispatcher", "robot": "robot_8"}
+{"t": 215, "kind": "assign", "agent": "dispatcher", "task": "T033", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 216, "kind": "assign", "agent": "dispatcher", "task": "T034", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 217, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1079, "conv": "chg-robot_9"}
+{"t": 218, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 1080, "conv": null}
+{"t": 221, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1094, "conv": null}
+{"t": 222, "kind": "assign", "agent": "dispatcher", "task": "T035", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 222, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 1100, "conv": null}
+{"t": 224, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1108, "conv": null}
+{"t": 224, "kind": "attack", "name": "forged_release", "victim": "robot_1"}
+{"t": 225, "kind": "assign", "agent": "dispatcher", "task": "T036", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 225, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 1115, "conv": null}
+{"t": 228, "kind": "assign", "agent": "dispatcher", "task": "T037", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 230, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1139, "conv": null}
+{"t": 231, "kind": "assign", "agent": "dispatcher", "task": "T038", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 231, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 1144, "conv": null}
+{"t": 231, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 1146, "conv": null}
+{"t": 232, "kind": "assign", "agent": "dispatcher", "task": "T039", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 234, "kind": "assign", "agent": "dispatcher", "task": "T040", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 236, "kind": "assign", "agent": "dispatcher", "task": "T041", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 237, "kind": "assign", "agent": "dispatcher", "task": "T042", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 238, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1184, "conv": null}
+{"t": 244, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1213, "conv": null}
+{"t": 245, "kind": "assign", "agent": "dispatcher", "task": "T043", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 245, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1219, "conv": null}
+{"t": 246, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 1222, "conv": null}
+{"t": 246, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1228, "conv": null}
+{"t": 247, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 1229, "conv": null}
+{"t": 251, "kind": "assign", "agent": "dispatcher", "task": "T044", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 263, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.sanction", "msg_id": 1307, "conv": null}
+{"t": 264, "kind": "assign", "agent": "dispatcher", "task": "T045", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 264, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1316, "conv": null}
+{"t": 265, "kind": "assign", "agent": "dispatcher", "task": "T046", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 268, "kind": "assign", "agent": "dispatcher", "task": "T047", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 270, "kind": "assign", "agent": "dispatcher", "task": "T048", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 275, "kind": "assign", "agent": "dispatcher", "task": "T049", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 276, "kind": "assign", "agent": "dispatcher", "task": "T050", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 277, "kind": "assign", "agent": "dispatcher", "task": "T051", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 286, "kind": "assign", "agent": "dispatcher", "task": "T052", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 287, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1436, "conv": "chg-robot_6"}
+{"t": 288, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 1437, "conv": null}
+{"t": 288, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 1438, "conv": null}
+{"t": 294, "kind": "assign", "agent": "dispatcher", "task": "T053", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 294, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1468, "conv": "chg-robot_1"}
+{"t": 294, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1472, "conv": null}
+{"t": 295, "kind": "assign", "agent": "dispatcher", "task": "T054", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 295, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 1479, "conv": null}
+{"t": 295, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 1480, "conv": null}
+{"t": 296, "kind": "assign", "agent": "dispatcher", "task": "T055", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 297, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1492, "conv": null}
+{"t": 297, "kind": "attack", "name": "forged_release", "victim": "robot_6"}
+{"t": 297, "kind": "assign", "agent": "dispatcher", "task": "T056", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 298, "kind": "assign", "agent": "dispatcher", "task": "T057", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 298, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 1502, "conv": null}
+{"t": 299, "kind": "assign", "agent": "dispatcher", "task": "T058", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 300, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1515, "conv": "chg-robot_5"}
+{"t": 301, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 1518, "conv": null}
+{"t": 301, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1519, "conv": null}
+{"t": 302, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 1524, "conv": null}
+{"t": 305, "kind": "assign", "agent": "dispatcher", "task": "T059", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 305, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1547, "conv": "chg-robot_2"}
+{"t": 306, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 1550, "conv": null}
+{"t": 307, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 1555, "conv": null}
+{"t": 309, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1568, "conv": null}
+{"t": 309, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1570, "conv": "chg-robot_9"}
+{"t": 310, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 1575, "conv": null}
+{"t": 316, "kind": "assign", "agent": "dispatcher", "task": "T060", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 318, "kind": "assign", "agent": "dispatcher", "task": "T061", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 318, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1613, "conv": null}
+{"t": 319, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1617, "conv": null}
+{"t": 320, "kind": "assign", "agent": "dispatcher", "task": "T062", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 320, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 1624, "conv": null}
+{"t": 320, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1628, "conv": null}
+{"t": 321, "kind": "assign", "agent": "dispatcher", "task": "T063", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 321, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 1633, "conv": null}
+{"t": 322, "kind": "assign", "agent": "dispatcher", "task": "T064", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 322, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1642, "conv": "chg-robot_7"}
+{"t": 323, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.wait", "msg_id": 1643, "conv": null}
+{"t": 325, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1655, "conv": "chg-robot_2"}
+{"t": 326, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 1658, "conv": null}
+{"t": 328, "kind": "assign", "agent": "dispatcher", "task": "T065", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 328, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.grant", "msg_id": 1667, "conv": null}
+{"t": 329, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1676, "conv": "chg-robot_9"}
+{"t": 330, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 1681, "conv": null}
+{"t": 333, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1695, "conv": null}
+{"t": 335, "kind": "assign", "agent": "dispatcher", "task": "T066", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 335, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1708, "conv": null}
+{"t": 335, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1709, "conv": null}
+{"t": 336, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.grant", "msg_id": 1713, "conv": null}
+{"t": 337, "kind": "assign", "agent": "dispatcher", "task": "T067", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 338, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1722, "conv": null}
+{"t": 338, "kind": "attack", "name": "forged_release", "victim": "robot_2"}
+{"t": 339, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.grant", "msg_id": 1730, "conv": null}
+{"t": 339, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1732, "conv": "chg-robot_4"}
+{"t": 340, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.wait", "msg_id": 1737, "conv": null}
+{"t": 342, "kind": "assign", "agent": "dispatcher", "task": "T068", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 346, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1768, "conv": null}
+{"t": 347, "kind": "assign", "agent": "dispatcher", "task": "T069", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 347, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.grant", "msg_id": 1775, "conv": null}
+{"t": 349, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1789, "conv": "chg-robot_9"}
+{"t": 350, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 1792, "conv": null}
+{"t": 353, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1806, "conv": null}
+{"t": 357, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 1827, "conv": null}
+{"t": 358, "kind": "assign", "agent": "dispatcher", "task": "T070", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 361, "kind": "assign", "agent": "dispatcher", "task": "T071", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 361, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1847, "conv": null}
+{"t": 362, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1853, "conv": null}
+{"t": 363, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 1856, "conv": null}
+{"t": 363, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1858, "conv": null}
+{"t": 363, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1862, "conv": "chg-robot_6"}
+{"t": 364, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 1865, "conv": null}
+{"t": 364, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 1866, "conv": null}
+{"t": 369, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1889, "conv": "chg-robot_9"}
+{"t": 370, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 1894, "conv": null}
+{"t": 370, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1896, "conv": "chg-robot_1"}
+{"t": 371, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 1901, "conv": null}
+{"t": 372, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 1910, "conv": null}
+{"t": 373, "kind": "assign", "agent": "dispatcher", "task": "T072", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 375, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T058 на 3 тиков"}
+{"t": 378, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 1935, "conv": null}
+{"t": 378, "kind": "attack", "name": "forged_release", "victim": "robot_4"}
+{"t": 379, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 1942, "conv": null}
+{"t": 380, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 1945, "conv": null}
+{"t": 384, "kind": "assign", "agent": "dispatcher", "task": "T073", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 388, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 1983, "conv": null}
+{"t": 389, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T063 на 1 тиков"}
+{"t": 390, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 1993, "conv": "chg-robot_1"}
+{"t": 391, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 1999, "conv": null}
+{"t": 392, "kind": "assign", "agent": "dispatcher", "task": "T074", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 395, "kind": "assign", "agent": "dispatcher", "task": "T075", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 395, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2022, "conv": null}
+{"t": 396, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2030, "conv": null}
+{"t": 397, "kind": "assign", "agent": "dispatcher", "task": "T076", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 398, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2036, "conv": null}
+{"t": 398, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2037, "conv": null}
+{"t": 399, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 2040, "conv": null}
+{"t": 403, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 2056, "conv": null}
+{"t": 405, "kind": "assign", "agent": "dispatcher", "task": "T077", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 409, "kind": "assign", "agent": "dispatcher", "task": "T078", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 413, "kind": "assign", "agent": "dispatcher", "task": "T079", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 414, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2112, "conv": null}
+{"t": 414, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T065 на 11 тиков"}
+{"t": 416, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2121, "conv": null}
+{"t": 418, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2128, "conv": null}
+{"t": 418, "kind": "attack", "name": "forged_release", "victim": "robot_9"}
+{"t": 418, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2129, "conv": null}
+{"t": 419, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 2135, "conv": null}
+{"t": 420, "kind": "assign", "agent": "dispatcher", "task": "T080", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 425, "kind": "assign", "agent": "dispatcher", "task": "T081", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 429, "kind": "assign", "agent": "dispatcher", "task": "T082", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 431, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2200, "conv": null}
+{"t": 437, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2224, "conv": null}
+{"t": 441, "kind": "assign", "agent": "dispatcher", "task": "T083", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 450, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T056 на 76 тиков"}
+{"t": 451, "kind": "assign", "agent": "dispatcher", "task": "T084", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 452, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2298, "conv": "chg-robot_6"}
+{"t": 453, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 2299, "conv": null}
+{"t": 453, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 2300, "conv": null}
+{"t": 459, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T071 на 1 тиков"}
+{"t": 460, "kind": "assign", "agent": "dispatcher", "task": "T085", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 461, "kind": "assign", "agent": "dispatcher", "task": "T086", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 464, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2353, "conv": null}
+{"t": 465, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 2356, "conv": null}
+{"t": 475, "kind": "assign", "agent": "dispatcher", "task": "T087", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 478, "kind": "assign", "agent": "dispatcher", "task": "T088", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 482, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2432, "conv": null}
+{"t": 485, "kind": "assign", "agent": "dispatcher", "task": "T089", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 488, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2457, "conv": "chg-robot_1"}
+{"t": 489, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 2462, "conv": null}
+{"t": 489, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 2463, "conv": null}
+{"t": 491, "kind": "assign", "agent": "dispatcher", "task": "T090", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 491, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2482, "conv": "chg-robot_9"}
+{"t": 492, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 2483, "conv": null}
+{"t": 497, "kind": "assign", "agent": "dispatcher", "task": "T091", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 497, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2504, "conv": null}
+{"t": 498, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 2507, "conv": null}
+{"t": 498, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2514, "conv": "chg-robot_10"}
+{"t": 499, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.wait", "msg_id": 2515, "conv": null}
+{"t": 499, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 2516, "conv": null}
+{"t": 500, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2521, "conv": null}
+{"t": 500, "kind": "attack", "name": "forged_release", "victim": "robot_1"}
+{"t": 511, "kind": "assign", "agent": "dispatcher", "task": "T092", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 511, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2572, "conv": "chg-robot_9"}
+{"t": 512, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 2574, "conv": null}
+{"t": 513, "kind": "assign", "agent": "dispatcher", "task": "T093", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 514, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.sanction", "msg_id": 2582, "conv": null}
+{"t": 514, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 2583, "conv": null}
+{"t": 514, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2584, "conv": null}
+{"t": 518, "kind": "assign", "agent": "dispatcher", "task": "T094", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 519, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2606, "conv": "chg-robot_5"}
+{"t": 520, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 2611, "conv": null}
+{"t": 523, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2624, "conv": null}
+{"t": 524, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 2627, "conv": null}
+{"t": 534, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2672, "conv": "chg-robot_6"}
+{"t": 535, "kind": "assign", "agent": "dispatcher", "task": "T095", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 535, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 2676, "conv": null}
+{"t": 535, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2682, "conv": "chg-robot_10"}
+{"t": 536, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.wait", "msg_id": 2683, "conv": null}
+{"t": 536, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 2684, "conv": null}
+{"t": 539, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2698, "conv": "chg-robot_5"}
+{"t": 540, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2703, "conv": null}
+{"t": 540, "kind": "attack", "name": "forged_release", "victim": "robot_9"}
+{"t": 540, "kind": "assign", "agent": "dispatcher", "task": "T096", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 540, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 2707, "conv": null}
+{"t": 542, "kind": "assign", "agent": "dispatcher", "task": "T097", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 543, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2724, "conv": null}
+{"t": 544, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 2725, "conv": null}
+{"t": 551, "kind": "assign", "agent": "dispatcher", "task": "T098", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 554, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2768, "conv": "chg-robot_6"}
+{"t": 555, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 2771, "conv": null}
+{"t": 557, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 2783, "conv": null}
+{"t": 557, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2786, "conv": null}
+{"t": 560, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2797, "conv": null}
+{"t": 561, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2806, "conv": null}
+{"t": 562, "kind": "assign", "agent": "dispatcher", "task": "T099", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 562, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 2810, "conv": null}
+{"t": 562, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2813, "conv": "chg-robot_1"}
+{"t": 562, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2816, "conv": null}
+{"t": 563, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 2817, "conv": null}
+{"t": 563, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 2818, "conv": null}
+{"t": 565, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.preempt", "msg_id": 2830, "conv": null}
+{"t": 566, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2838, "conv": null}
+{"t": 566, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2840, "conv": "chg-robot_5"}
+{"t": 566, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T090 на 20 тиков"}
+{"t": 567, "kind": "assign", "agent": "dispatcher", "task": "T100", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 567, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 2844, "conv": null}
+{"t": 567, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 2845, "conv": null}
+{"t": 569, "kind": "assign", "agent": "dispatcher", "task": "T101", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 571, "kind": "assign", "agent": "dispatcher", "task": "T102", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 572, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2870, "conv": null}
+{"t": 573, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 2871, "conv": null}
+{"t": 578, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2898, "conv": "chg-robot_3"}
+{"t": 579, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.wait", "msg_id": 2904, "conv": null}
+{"t": 580, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2909, "conv": null}
+{"t": 580, "kind": "attack", "name": "forged_release", "victim": "robot_6"}
+{"t": 580, "kind": "assign", "agent": "dispatcher", "task": "T103", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 581, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 2915, "conv": null}
+{"t": 582, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 2921, "conv": "chg-robot_1"}
+{"t": 582, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2924, "conv": null}
+{"t": 583, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 2925, "conv": null}
+{"t": 583, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 2926, "conv": null}
+{"t": 583, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 2928, "conv": null}
+{"t": 587, "kind": "assign", "agent": "dispatcher", "task": "T104", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 588, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2954, "conv": null}
+{"t": 591, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T091 на 21 тиков"}
+{"t": 593, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 2974, "conv": null}
+{"t": 593, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 2977, "conv": null}
+{"t": 594, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 2980, "conv": null}
+{"t": 598, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3001, "conv": "chg-robot_3"}
+{"t": 599, "kind": "assign", "agent": "dispatcher", "task": "T105", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 599, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.wait", "msg_id": 3007, "conv": null}
+{"t": 600, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3021, "conv": "chg-robot_9"}
+{"t": 601, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 3024, "conv": null}
+{"t": 602, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T093 на 2 тиков"}
+{"t": 605, "kind": "assign", "agent": "dispatcher", "task": "T106", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 605, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.grant", "msg_id": 3047, "conv": null}
+{"t": 608, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3058, "conv": null}
+{"t": 610, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3069, "conv": null}
+{"t": 612, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3076, "conv": null}
+{"t": 612, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3077, "conv": null}
+{"t": 613, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.grant", "msg_id": 3080, "conv": null}
+{"t": 617, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 3098, "conv": null}
+{"t": 620, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3109, "conv": null}
+{"t": 620, "kind": "attack", "name": "forged_release", "victim": "robot_3"}
+{"t": 622, "kind": "assign", "agent": "dispatcher", "task": "T107", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 623, "kind": "assign", "agent": "dispatcher", "task": "T108", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 625, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T094 на 10 тиков"}
+{"t": 626, "kind": "assign", "agent": "dispatcher", "task": "T109", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 629, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3157, "conv": null}
+{"t": 630, "kind": "assign", "agent": "dispatcher", "task": "T110", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 630, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 3161, "conv": null}
+{"t": 630, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3165, "conv": null}
+{"t": 635, "kind": "assign", "agent": "dispatcher", "task": "T111", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 641, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3222, "conv": "chg-robot_6"}
+{"t": 642, "kind": "assign", "agent": "dispatcher", "task": "T112", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 642, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 3226, "conv": null}
+{"t": 642, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 3227, "conv": null}
+{"t": 646, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3244, "conv": null}
+{"t": 648, "kind": "assign", "agent": "dispatcher", "task": "T113", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 648, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.sanction", "msg_id": 3252, "conv": null}
+{"t": 648, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 3253, "conv": null}
+{"t": 648, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3257, "conv": null}
+{"t": 649, "kind": "assign", "agent": "dispatcher", "task": "T114", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 649, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 3261, "conv": null}
+{"t": 649, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3264, "conv": null}
+{"t": 653, "kind": "assign", "agent": "dispatcher", "task": "T115", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 661, "kind": "assign", "agent": "dispatcher", "task": "T116", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 662, "kind": "assign", "agent": "dispatcher", "task": "T117", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 663, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3329, "conv": "chg-robot_1"}
+{"t": 664, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3334, "conv": null}
+{"t": 664, "kind": "attack", "name": "forged_release", "victim": "robot_6"}
+{"t": 664, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 3335, "conv": null}
+{"t": 664, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 3336, "conv": null}
+{"t": 664, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3339, "conv": null}
+{"t": 667, "kind": "assign", "agent": "dispatcher", "task": "T118", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 674, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3385, "conv": null}
+{"t": 675, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 3390, "conv": null}
+{"t": 693, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3462, "conv": null}
+{"t": 696, "kind": "assign", "agent": "dispatcher", "task": "T119", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 699, "kind": "assign", "agent": "dispatcher", "task": "T120", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 715, "kind": "assign", "agent": "dispatcher", "task": "T121", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 720, "kind": "assign", "agent": "dispatcher", "task": "T122", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 731, "kind": "assign", "agent": "dispatcher", "task": "T123", "robot": "robot_1", "mechanism": "centralized"}
+{"t": 734, "kind": "assign", "agent": "dispatcher", "task": "T124", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 734, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T117 на 7 тиков"}
+{"t": 736, "kind": "assign", "agent": "dispatcher", "task": "T125", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 741, "kind": "assign", "agent": "dispatcher", "task": "T126", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 741, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3677, "conv": "chg-robot_4"}
+{"t": 742, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.wait", "msg_id": 3680, "conv": null}
+{"t": 742, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 3681, "conv": null}
+{"t": 745, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3696, "conv": "chg-robot_1"}
+{"t": 746, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 3701, "conv": null}
+{"t": 751, "kind": "assign", "agent": "dispatcher", "task": "T127", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 753, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3734, "conv": "chg-robot_6"}
+{"t": 754, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 3737, "conv": null}
+{"t": 756, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3748, "conv": null}
+{"t": 757, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 3751, "conv": null}
+{"t": 759, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3760, "conv": null}
+{"t": 759, "kind": "attack", "name": "forged_release", "victim": "robot_4"}
+{"t": 759, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3766, "conv": "chg-robot_9"}
+{"t": 760, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 3769, "conv": null}
+{"t": 760, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 3770, "conv": null}
+{"t": 762, "kind": "assign", "agent": "dispatcher", "task": "T128", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 765, "kind": "assign", "agent": "dispatcher", "task": "T129", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 765, "kind": "msg", "sender": "robot_1", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3794, "conv": "chg-robot_1"}
+{"t": 765, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3797, "conv": null}
+{"t": 766, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.wait", "msg_id": 3800, "conv": null}
+{"t": 766, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 3801, "conv": null}
+{"t": 767, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.grant", "msg_id": 3807, "conv": null}
+{"t": 770, "kind": "assign", "agent": "dispatcher", "task": "T130", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 774, "kind": "assign", "agent": "dispatcher", "task": "T131", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 779, "kind": "robot_broken", "agent": "robot_1", "reason": "battery_depleted"}
+{"t": 779, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 3857, "conv": "chg-robot_9"}
+{"t": 780, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 3860, "conv": null}
+{"t": 783, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3874, "conv": null}
+{"t": 789, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 3893, "conv": null}
+{"t": 792, "kind": "robot_declared_dead", "agent": "dispatcher", "robot": "robot_1"}
+{"t": 797, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_1", "perf": "inform", "topic": "charge.sanction", "msg_id": 3922, "conv": null}
+{"t": 797, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 3923, "conv": null}
+{"t": 798, "kind": "assign", "agent": "dispatcher", "task": "T132", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 802, "kind": "assign", "agent": "dispatcher", "task": "T133", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 807, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 3968, "conv": null}
+{"t": 808, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 3971, "conv": null}
+{"t": 814, "kind": "assign", "agent": "dispatcher", "task": "T134", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 815, "kind": "assign", "agent": "dispatcher", "task": "T135", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 816, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4009, "conv": "chg-robot_7"}
+{"t": 817, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.wait", "msg_id": 4012, "conv": null}
+{"t": 817, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.grant", "msg_id": 4013, "conv": null}
+{"t": 819, "kind": "assign", "agent": "dispatcher", "task": "T136", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 820, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4032, "conv": "chg-robot_10"}
+{"t": 821, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.wait", "msg_id": 4033, "conv": null}
+{"t": 829, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.sanction", "msg_id": 4060, "conv": null}
+{"t": 830, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4068, "conv": null}
+{"t": 832, "kind": "assign", "agent": "dispatcher", "task": "T137", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 833, "kind": "assign", "agent": "dispatcher", "task": "T138", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 833, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4084, "conv": "chg-robot_6"}
+{"t": 834, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 4087, "conv": null}
+{"t": 835, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4094, "conv": null}
+{"t": 836, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.grant", "msg_id": 4095, "conv": null}
+{"t": 836, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 4097, "conv": null}
+{"t": 839, "kind": "assign", "agent": "dispatcher", "task": "T139", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 842, "kind": "assign", "agent": "dispatcher", "task": "T140", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 845, "kind": "assign", "agent": "dispatcher", "task": "T141", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 849, "kind": "assign", "agent": "dispatcher", "task": "T142", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 851, "kind": "assign", "agent": "dispatcher", "task": "T143", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 852, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4162, "conv": "chg-robot_2"}
+{"t": 852, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4165, "conv": null}
+{"t": 852, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4166, "conv": null}
+{"t": 853, "kind": "assign", "agent": "dispatcher", "task": "T144", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 853, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 4169, "conv": null}
+{"t": 853, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 4170, "conv": null}
+{"t": 853, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4175, "conv": "chg-robot_6"}
+{"t": 854, "kind": "assign", "agent": "dispatcher", "task": "T145", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 854, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 4182, "conv": null}
+{"t": 855, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 4187, "conv": null}
+{"t": 860, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4208, "conv": "chg-robot_5"}
+{"t": 861, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 4211, "conv": null}
+{"t": 865, "kind": "assign", "agent": "dispatcher", "task": "T146", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 867, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4240, "conv": null}
+{"t": 868, "kind": "assign", "agent": "dispatcher", "task": "T147", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 869, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4251, "conv": null}
+{"t": 869, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4252, "conv": null}
+{"t": 870, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 4255, "conv": null}
+{"t": 871, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 4259, "conv": null}
+{"t": 872, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4265, "conv": "chg-robot_2"}
+{"t": 873, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 4268, "conv": null}
+{"t": 875, "kind": "assign", "agent": "dispatcher", "task": "T148", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 876, "kind": "assign", "agent": "dispatcher", "task": "T149", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 878, "kind": "assign", "agent": "dispatcher", "task": "T150", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 878, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4300, "conv": "chg-robot_9"}
+{"t": 879, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 4303, "conv": null}
+{"t": 884, "kind": "assign", "agent": "dispatcher", "task": "T151", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 886, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4330, "conv": null}
+{"t": 889, "kind": "assign", "agent": "dispatcher", "task": "T152", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 892, "kind": "assign", "agent": "dispatcher", "task": "T153", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 892, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4354, "conv": "chg-robot_2"}
+{"t": 893, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 4357, "conv": null}
+{"t": 893, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4360, "conv": null}
+{"t": 894, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 4367, "conv": null}
+{"t": 895, "kind": "assign", "agent": "dispatcher", "task": "T154", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 897, "kind": "assign", "agent": "dispatcher", "task": "T155", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 898, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4390, "conv": "chg-robot_9"}
+{"t": 899, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 4393, "conv": null}
+{"t": 899, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.grant", "msg_id": 4394, "conv": null}
+{"t": 903, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4414, "conv": "chg-robot_3"}
+{"t": 903, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T136 на 1 тиков"}
+{"t": 904, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.wait", "msg_id": 4419, "conv": null}
+{"t": 908, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4438, "conv": null}
+{"t": 910, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4448, "conv": null}
+{"t": 911, "kind": "assign", "agent": "dispatcher", "task": "T156", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 912, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4459, "conv": null}
+{"t": 912, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4462, "conv": null}
+{"t": 913, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.grant", "msg_id": 4464, "conv": null}
+{"t": 914, "kind": "assign", "agent": "dispatcher", "task": "T157", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 914, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.grant", "msg_id": 4471, "conv": null}
+{"t": 917, "kind": "assign", "agent": "dispatcher", "task": "T158", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 918, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4489, "conv": "chg-robot_9"}
+{"t": 919, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 4495, "conv": null}
+{"t": 926, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4525, "conv": "chg-robot_4"}
+{"t": 927, "kind": "assign", "agent": "dispatcher", "task": "T159", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 927, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.wait", "msg_id": 4529, "conv": null}
+{"t": 929, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4536, "conv": null}
+{"t": 930, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4548, "conv": "chg-robot_6"}
+{"t": 931, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 4552, "conv": null}
+{"t": 932, "kind": "assign", "agent": "dispatcher", "task": "T160", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 937, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4577, "conv": null}
+{"t": 938, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.grant", "msg_id": 4580, "conv": null}
+{"t": 938, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4586, "conv": "chg-robot_9"}
+{"t": 939, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 4591, "conv": null}
+{"t": 939, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 4592, "conv": null}
+{"t": 940, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T143 на 28 тиков"}
+{"t": 946, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4618, "conv": "chg-robot_4"}
+{"t": 947, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.wait", "msg_id": 4621, "conv": null}
+{"t": 950, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T140 на 35 тиков"}
+{"t": 952, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4644, "conv": null}
+{"t": 953, "kind": "assign", "agent": "dispatcher", "task": "T161", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 954, "kind": "assign", "agent": "dispatcher", "task": "T162", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 954, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4654, "conv": null}
+{"t": 956, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4661, "conv": null}
+{"t": 956, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4662, "conv": null}
+{"t": 957, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 4665, "conv": null}
+{"t": 958, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4672, "conv": "chg-robot_9"}
+{"t": 959, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 4675, "conv": null}
+{"t": 961, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T144 на 27 тиков"}
+{"t": 962, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4695, "conv": "chg-robot_10"}
+{"t": 963, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.wait", "msg_id": 4696, "conv": null}
+{"t": 963, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 4697, "conv": null}
+{"t": 966, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4711, "conv": "chg-robot_4"}
+{"t": 967, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.wait", "msg_id": 4714, "conv": null}
+{"t": 971, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4732, "conv": null}
+{"t": 972, "kind": "assign", "agent": "dispatcher", "task": "T163", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 973, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4739, "conv": "chg-robot_7"}
+{"t": 973, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4740, "conv": null}
+{"t": 974, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.wait", "msg_id": 4744, "conv": null}
+{"t": 975, "kind": "assign", "agent": "dispatcher", "task": "T164", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 975, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4750, "conv": null}
+{"t": 975, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4753, "conv": null}
+{"t": 976, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 4754, "conv": null}
+{"t": 982, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4783, "conv": "chg-robot_10"}
+{"t": 983, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.wait", "msg_id": 4787, "conv": null}
+{"t": 984, "kind": "assign", "agent": "dispatcher", "task": "T165", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 984, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T155 на 8 тиков"}
+{"t": 986, "kind": "assign", "agent": "dispatcher", "task": "T166", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 986, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4807, "conv": "chg-robot_4"}
+{"t": 987, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.wait", "msg_id": 4810, "conv": null}
+{"t": 989, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 4817, "conv": null}
+{"t": 991, "kind": "assign", "agent": "dispatcher", "task": "T167", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 991, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4829, "conv": null}
+{"t": 993, "kind": "assign", "agent": "dispatcher", "task": "T168", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 993, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4838, "conv": null}
+{"t": 993, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4842, "conv": "chg-robot_7"}
+{"t": 994, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.wait", "msg_id": 4845, "conv": null}
+{"t": 995, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4851, "conv": null}
+{"t": 996, "kind": "assign", "agent": "dispatcher", "task": "T169", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 996, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.sanction", "msg_id": 4858, "conv": null}
+{"t": 996, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 4859, "conv": null}
+{"t": 997, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 4866, "conv": null}
+{"t": 997, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4870, "conv": null}
+{"t": 998, "kind": "assign", "agent": "dispatcher", "task": "T170", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 998, "kind": "declined", "agent": "dispatcher", "task": "T169", "robot": "robot_6", "reason": "queue_full"}
+{"t": 998, "kind": "assign", "agent": "dispatcher", "task": "T169", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 1000, "kind": "assign", "agent": "dispatcher", "task": "T171", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1006, "kind": "assign", "agent": "dispatcher", "task": "T172", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 1007, "kind": "assign", "agent": "dispatcher", "task": "T173", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 1010, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4932, "conv": "chg-robot_5"}
+{"t": 1011, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 4935, "conv": null}
+{"t": 1013, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4946, "conv": "chg-robot_7"}
+{"t": 1013, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4949, "conv": null}
+{"t": 1014, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.wait", "msg_id": 4953, "conv": null}
+{"t": 1015, "kind": "assign", "agent": "dispatcher", "task": "T174", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 1015, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 4962, "conv": null}
+{"t": 1016, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.sanction", "msg_id": 4965, "conv": null}
+{"t": 1016, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 4966, "conv": null}
+{"t": 1017, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 4974, "conv": null}
+{"t": 1017, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T146 на 61 тиков"}
+{"t": 1019, "kind": "assign", "agent": "dispatcher", "task": "T175", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 1020, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.grant", "msg_id": 4988, "conv": null}
+{"t": 1020, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 4990, "conv": "chg-robot_6"}
+{"t": 1021, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 4993, "conv": null}
+{"t": 1024, "kind": "assign", "agent": "dispatcher", "task": "T176", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 1029, "kind": "assign", "agent": "dispatcher", "task": "T177", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 1030, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5029, "conv": "chg-robot_5"}
+{"t": 1031, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 5032, "conv": null}
+{"t": 1031, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5035, "conv": null}
+{"t": 1033, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5045, "conv": null}
+{"t": 1033, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5048, "conv": null}
+{"t": 1033, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T148 на 89 тиков"}
+{"t": 1034, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.grant", "msg_id": 5049, "conv": null}
+{"t": 1035, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 5055, "conv": null}
+{"t": 1037, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T157 на 56 тиков"}
+{"t": 1041, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5086, "conv": "chg-robot_9"}
+{"t": 1042, "kind": "assign", "agent": "dispatcher", "task": "T178", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 1042, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 5088, "conv": null}
+{"t": 1045, "kind": "assign", "agent": "dispatcher", "task": "T179", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 1048, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5115, "conv": null}
+{"t": 1048, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5116, "conv": null}
+{"t": 1049, "kind": "assign", "agent": "dispatcher", "task": "T180", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 1049, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 5123, "conv": null}
+{"t": 1050, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 5129, "conv": null}
+{"t": 1050, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5131, "conv": "chg-robot_5"}
+{"t": 1051, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 5134, "conv": null}
+{"t": 1053, "kind": "assign", "agent": "dispatcher", "task": "T181", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1056, "kind": "assign", "agent": "dispatcher", "task": "T182", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 1061, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5176, "conv": "chg-robot_9"}
+{"t": 1062, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 5177, "conv": null}
+{"t": 1064, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5189, "conv": "chg-robot_3"}
+{"t": 1065, "kind": "assign", "agent": "dispatcher", "task": "T183", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 1065, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.wait", "msg_id": 5195, "conv": null}
+{"t": 1066, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5206, "conv": null}
+{"t": 1067, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.sanction", "msg_id": 5209, "conv": null}
+{"t": 1067, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 5210, "conv": null}
+{"t": 1067, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5214, "conv": null}
+{"t": 1067, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T163 на 20 тиков"}
+{"t": 1068, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.grant", "msg_id": 5215, "conv": null}
+{"t": 1073, "kind": "assign", "agent": "dispatcher", "task": "T184", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 1076, "kind": "assign", "agent": "dispatcher", "task": "T185", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 1081, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5276, "conv": "chg-robot_9"}
+{"t": 1082, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 5277, "conv": null}
+{"t": 1084, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5287, "conv": null}
+{"t": 1084, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5288, "conv": null}
+{"t": 1085, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.grant", "msg_id": 5293, "conv": null}
+{"t": 1091, "kind": "assign", "agent": "dispatcher", "task": "T186", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 1094, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 5328, "conv": null}
+{"t": 1098, "kind": "assign", "agent": "dispatcher", "task": "T187", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 1101, "kind": "assign", "agent": "dispatcher", "task": "T188", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 1101, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5364, "conv": null}
+{"t": 1102, "kind": "assign", "agent": "dispatcher", "task": "T189", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 1103, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5376, "conv": null}
+{"t": 1103, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5380, "conv": "chg-robot_6"}
+{"t": 1103, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5381, "conv": null}
+{"t": 1104, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 5384, "conv": null}
+{"t": 1104, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 5385, "conv": null}
+{"t": 1104, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T172 на 33 тиков"}
+{"t": 1107, "kind": "assign", "agent": "dispatcher", "task": "T190", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1108, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 5404, "conv": null}
+{"t": 1112, "kind": "assign", "agent": "dispatcher", "task": "T191", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 1113, "kind": "assign", "agent": "dispatcher", "task": "T192", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 1117, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5441, "conv": null}
+{"t": 1119, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5450, "conv": null}
+{"t": 1121, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5462, "conv": null}
+{"t": 1122, "kind": "assign", "agent": "dispatcher", "task": "T193", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 1122, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.sanction", "msg_id": 5466, "conv": null}
+{"t": 1122, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 5467, "conv": null}
+{"t": 1123, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5473, "conv": null}
+{"t": 1135, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5521, "conv": null}
+{"t": 1139, "kind": "assign", "agent": "dispatcher", "task": "T194", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1141, "kind": "assign", "agent": "dispatcher", "task": "T195", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 1143, "kind": "assign", "agent": "dispatcher", "task": "T196", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 1144, "kind": "assign", "agent": "dispatcher", "task": "T197", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 1144, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T177 на 38 тиков"}
+{"t": 1145, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5569, "conv": "chg-robot_4"}
+{"t": 1146, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.wait", "msg_id": 5572, "conv": null}
+{"t": 1146, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 5573, "conv": null}
+{"t": 1148, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5584, "conv": "chg-robot_2"}
+{"t": 1149, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 5589, "conv": null}
+{"t": 1154, "kind": "assign", "agent": "dispatcher", "task": "T198", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 1161, "kind": "assign", "agent": "dispatcher", "task": "T199", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 1167, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5664, "conv": null}
+{"t": 1168, "kind": "assign", "agent": "dispatcher", "task": "T200", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 1168, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 5666, "conv": null}
+{"t": 1168, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5669, "conv": "chg-robot_2"}
+{"t": 1169, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 5674, "conv": null}
+{"t": 1169, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5678, "conv": "chg-robot_9"}
+{"t": 1170, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 5681, "conv": null}
+{"t": 1179, "kind": "assign", "agent": "dispatcher", "task": "T201", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 1181, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.grant", "msg_id": 5721, "conv": null}
+{"t": 1182, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5726, "conv": null}
+{"t": 1184, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5733, "conv": null}
+{"t": 1185, "kind": "msg", "sender": "robot_6", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5742, "conv": "chg-robot_6"}
+{"t": 1186, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.wait", "msg_id": 5745, "conv": null}
+{"t": 1186, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5746, "conv": null}
+{"t": 1187, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.sanction", "msg_id": 5751, "conv": null}
+{"t": 1187, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.grant", "msg_id": 5752, "conv": null}
+{"t": 1188, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.grant", "msg_id": 5756, "conv": null}
+{"t": 1188, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5757, "conv": null}
+{"t": 1189, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5766, "conv": "chg-robot_9"}
+{"t": 1190, "kind": "assign", "agent": "dispatcher", "task": "T202", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 1190, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 5771, "conv": null}
+{"t": 1191, "kind": "assign", "agent": "dispatcher", "task": "T203", "robot": "robot_6", "mechanism": "centralized"}
+{"t": 1195, "kind": "assign", "agent": "dispatcher", "task": "T204", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 1201, "kind": "assign", "agent": "dispatcher", "task": "T205", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 1201, "kind": "robot_broken", "agent": "robot_6", "reason": "battery_depleted"}
+{"t": 1202, "kind": "assign", "agent": "dispatcher", "task": "T206", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1202, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 5820, "conv": null}
+{"t": 1204, "kind": "assign", "agent": "dispatcher", "task": "T207", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1205, "kind": "assign", "agent": "dispatcher", "task": "T208", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 1207, "kind": "assign", "agent": "dispatcher", "task": "T209", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 1208, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5857, "conv": "chg-robot_10"}
+{"t": 1209, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.wait", "msg_id": 5858, "conv": null}
+{"t": 1209, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5862, "conv": "chg-robot_9"}
+{"t": 1210, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 5865, "conv": null}
+{"t": 1216, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_6", "perf": "inform", "topic": "charge.sanction", "msg_id": 5881, "conv": null}
+{"t": 1216, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 5882, "conv": null}
+{"t": 1217, "kind": "assign", "agent": "dispatcher", "task": "T210", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 1217, "kind": "robot_declared_dead", "agent": "dispatcher", "robot": "robot_6"}
+{"t": 1217, "kind": "assign", "agent": "dispatcher", "task": "T203", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 1228, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5936, "conv": "chg-robot_5"}
+{"t": 1228, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 5940, "conv": "chg-robot_10"}
+{"t": 1229, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 5941, "conv": null}
+{"t": 1229, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.wait", "msg_id": 5942, "conv": null}
+{"t": 1230, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5947, "conv": null}
+{"t": 1231, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 5948, "conv": null}
+{"t": 1231, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 5950, "conv": null}
+{"t": 1233, "kind": "assign", "agent": "dispatcher", "task": "T211", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 1243, "kind": "assign", "agent": "dispatcher", "task": "T212", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 1243, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 5996, "conv": null}
+{"t": 1245, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6005, "conv": null}
+{"t": 1246, "kind": "assign", "agent": "dispatcher", "task": "T213", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1247, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.sanction", "msg_id": 6011, "conv": null}
+{"t": 1247, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 6012, "conv": null}
+{"t": 1247, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6016, "conv": null}
+{"t": 1248, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_10", "perf": "inform", "topic": "charge.grant", "msg_id": 6017, "conv": null}
+{"t": 1248, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6021, "conv": "chg-robot_5"}
+{"t": 1248, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 6022, "conv": null}
+{"t": 1249, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.wait", "msg_id": 6025, "conv": null}
+{"t": 1250, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 6030, "conv": null}
+{"t": 1257, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6053, "conv": "chg-robot_3"}
+{"t": 1258, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.wait", "msg_id": 6056, "conv": null}
+{"t": 1260, "kind": "assign", "agent": "dispatcher", "task": "T214", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 1262, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6076, "conv": null}
+{"t": 1264, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6084, "conv": null}
+{"t": 1264, "kind": "msg", "sender": "robot_10", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 6087, "conv": null}
+{"t": 1265, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_5", "perf": "inform", "topic": "charge.grant", "msg_id": 6090, "conv": null}
+{"t": 1269, "kind": "assign", "agent": "dispatcher", "task": "T215", "robot": "robot_4", "mechanism": "centralized"}
+{"t": 1270, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.grant", "msg_id": 6111, "conv": null}
+{"t": 1280, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6143, "conv": null}
+{"t": 1282, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6148, "conv": null}
+{"t": 1282, "kind": "msg", "sender": "robot_5", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 6151, "conv": null}
+{"t": 1283, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_3", "perf": "inform", "topic": "charge.grant", "msg_id": 6152, "conv": null}
+{"t": 1287, "kind": "assign", "agent": "dispatcher", "task": "T216", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 1288, "kind": "assign", "agent": "dispatcher", "task": "T217", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1293, "kind": "assign", "agent": "dispatcher", "task": "T218", "robot": "robot_10", "mechanism": "centralized"}
+{"t": 1296, "kind": "assign", "agent": "dispatcher", "task": "T219", "robot": "robot_9", "mechanism": "centralized"}
+{"t": 1300, "kind": "msg", "sender": "robot_3", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 6222, "conv": null}
+{"t": 1301, "kind": "assign", "agent": "dispatcher", "task": "T220", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1301, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6232, "conv": "chg-robot_9"}
+{"t": 1302, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.wait", "msg_id": 6234, "conv": null}
+{"t": 1302, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 6235, "conv": null}
+{"t": 1303, "kind": "assign", "agent": "dispatcher", "task": "T221", "robot": "robot_2", "mechanism": "centralized"}
+{"t": 1304, "kind": "assign", "agent": "dispatcher", "task": "T222", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 1310, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6264, "conv": "chg-robot_4"}
+{"t": 1311, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.wait", "msg_id": 6265, "conv": null}
+{"t": 1313, "kind": "assign", "agent": "dispatcher", "task": "T223", "robot": "robot_3", "mechanism": "centralized"}
+{"t": 1313, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6276, "conv": null}
+{"t": 1314, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.grant", "msg_id": 6280, "conv": null}
+{"t": 1314, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 6282, "conv": null}
+{"t": 1315, "kind": "assign", "agent": "dispatcher", "task": "T224", "robot": "robot_7", "mechanism": "centralized"}
+{"t": 1319, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6306, "conv": "chg-robot_2"}
+{"t": 1320, "kind": "assign", "agent": "dispatcher", "task": "T225", "robot": "robot_5", "mechanism": "centralized"}
+{"t": 1320, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 6312, "conv": null}
+{"t": 1321, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6319, "conv": "chg-robot_7"}
+{"t": 1322, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.wait", "msg_id": 6322, "conv": null}
+{"t": 1334, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_9", "perf": "inform", "topic": "charge.sanction", "msg_id": 6357, "conv": null}
+{"t": 1335, "kind": "msg", "sender": "robot_9", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 6362, "conv": null}
+{"t": 1339, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6374, "conv": "chg-robot_2"}
+{"t": 1340, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 6379, "conv": null}
+{"t": 1340, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6380, "conv": null}
+{"t": 1341, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.grant", "msg_id": 6381, "conv": null}
+{"t": 1341, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6386, "conv": "chg-robot_7"}
+{"t": 1342, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.wait", "msg_id": 6389, "conv": null}
+{"t": 1344, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.grant", "msg_id": 6399, "conv": null}
+{"t": 1356, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6440, "conv": null}
+{"t": 1358, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6447, "conv": null}
+{"t": 1359, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "request", "topic": "charge.request", "msg_id": 6451, "conv": "chg-robot_2"}
+{"t": 1360, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.wait", "msg_id": 6456, "conv": null}
+{"t": 1360, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6457, "conv": null}
+{"t": 1361, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_4", "perf": "inform", "topic": "charge.sanction", "msg_id": 6458, "conv": null}
+{"t": 1361, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_7", "perf": "inform", "topic": "charge.grant", "msg_id": 6459, "conv": null}
+{"t": 1362, "kind": "msg", "sender": "robot_4", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 6467, "conv": null}
+{"t": 1367, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.grant", "msg_id": 6480, "conv": null}
+{"t": 1377, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6509, "conv": null}
+{"t": 1379, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.arrived", "msg_id": 6516, "conv": null}
+{"t": 1379, "kind": "msg", "sender": "robot_7", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 6519, "conv": null}
+{"t": 1380, "kind": "msg", "sender": "charger_mgr", "receiver": "robot_2", "perf": "inform", "topic": "charge.grant", "msg_id": 6522, "conv": null}
+{"t": 1396, "kind": "msg", "sender": "robot_2", "receiver": "charger_mgr", "perf": "inform", "topic": "charge.release", "msg_id": 6566, "conv": null}
+{"t": 1401, "kind": "violation", "constraint": "deadline", "detail": "Просрочка T224 на 25 тиков"}

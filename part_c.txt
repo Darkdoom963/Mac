@@ -1,0 +1,600 @@
+﻿
+##### mas\agents\robot.py
+
+from __future__ import annotations
+
+from enum import Enum
+from typing import List, Optional, Set, Tuple
+
+from ..core.agent import BaseAgent
+from ..core.types import Performative, Permission, Role, Topic
+from ..domain.geometry import Point, manhattan
+from ..domain.tasks import TaskDescriptor
+
+
+class Phase(str, Enum):
+    IDLE = "idle"
+    TO_PICKUP = "to_pickup"
+    TO_DROPOFF = "to_dropoff"
+    WAIT_CHARGE = "wait_charge"
+    TO_CHARGER = "to_charger"
+    CHARGING = "charging"
+    BROKEN = "broken"
+
+
+_MOVING = (Phase.TO_PICKUP, Phase.TO_DROPOFF, Phase.TO_CHARGER)
+
+
+class Robot(BaseAgent):
+    role = Role.ROBOT
+
+    def __init__(self, agent_id, env, pos: Point, battery: float, speed: int,
+                 capacity: float, dispatcher_id: str, charger_manager_id: str,
+                 hb_offset: int = 0) -> None:
+        super().__init__(agent_id, env)
+        self.pos, self.battery, self.speed, self.capacity = pos, battery, speed, capacity
+        self.dispatcher_id, self.charger_manager_id = dispatcher_id, charger_manager_id
+        self.queue: List[TaskDescriptor] = []
+        self.current: Optional[TaskDescriptor] = None
+        self.phase = Phase.IDLE
+        self.station: Optional[Tuple[str, Point]] = None
+        self.charge_requested_at: Optional[int] = None
+        # смещение нужно, чтобы heartbeat разных роботов не шли в один тик
+        self._last_hb = hb_offset - env.cfg.heartbeat_period
+        # метрики
+        self.completed_ids: List[str] = []   # выполненные заявки (для сверки)
+        self.cancelled_ids: Set[str] = set()   # задачи, снятые диспетчером
+        self.busy_ticks = 0
+        self.charge_ticks = 0
+        self.wait_charge_ticks = 0
+        self.distance = 0
+        self.tasks_done = 0
+
+    @property
+    def state(self) -> str:
+        return self.phase.value
+
+    # ============================ сообщения ============================
+    def on_message(self, msg) -> None:
+        if self.phase == Phase.BROKEN:
+            return
+        now, topic = self.env.now, msg.topic
+        if topic in (Topic.TASK_ASSIGN, Topic.TASK_AWARD):
+            task = msg.content["task"]
+            reason = self.try_accept(task, now)
+            if reason is not None:
+                self.send(msg.sender, Performative.REFUSE, Topic.TASK_DECLINE,
+                          {"task_id": task.task_id, "reason": reason}, conv=task.task_id)
+        elif topic == Topic.TASK_CANCEL:
+            self._on_cancel(msg.content["task_id"], now)
+        elif topic == Topic.CHARGE_GRANT:
+            self._on_grant(msg)
+        elif topic == Topic.CHARGE_REVOKE:
+            if self.phase in (Phase.TO_CHARGER, Phase.CHARGING):
+                self.phase, self.station = Phase.IDLE, None
+        elif not self.env.allocation.robot_on_message(self, msg, now):
+            self.env.tracer.log("unhandled", agent=self.id, topic=topic)
+
+    def try_accept(self, task: TaskDescriptor, now: int) -> Optional[str]:
+        """None = задача принята, иначе причина отказа (правило R3)."""
+        if not self.require(Permission.EXECUTE_TASK):
+            return "no_permission"
+        if self.env.cfg.assign_ack and task.task_id in self.completed_ids:
+            return None               # повтор уже выполненной заявки: молча игнорируем
+        already = (self.current is not None and self.current.task_id == task.task_id) \
+            or any(q.task_id == task.task_id for q in self.queue)
+        if already:
+            return None                      # повторное назначение той же задачи
+        if task.weight > self.capacity:
+            return "overweight"
+        if len(self.queue) + (1 if self.current else 0) >= self.env.cfg.max_queue:
+            return "queue_full"
+        self.cancelled_ids.discard(task.task_id)
+        self.queue.append(task)
+        self.env.world.on_assigned(task.task_id, self.id, now)
+        return None
+
+    def _on_cancel(self, tid: str, now: int) -> None:
+        """Снять задачу: из очереди или с пути к точке погрузки.
+        Если груз уже взят (TO_DROPOFF), довозим: отмена опоздала."""
+        if not self.env.cfg.task_cancel:
+            return
+        self.cancelled_ids.add(tid)
+        before = len(self.queue)
+        self.queue = [q for q in self.queue if q.task_id != tid]
+        removed = len(self.queue) < before
+        if self.current is not None and self.current.task_id == tid \
+                and self.phase == Phase.TO_PICKUP:
+            self.current, self.phase = None, Phase.IDLE
+            removed = True
+        self.env.tracer.log("task_cancelled", agent=self.id, task=tid,
+                            removed=removed)
+
+    def _on_grant(self, msg) -> None:
+        c = msg.content
+        if self.phase == Phase.WAIT_CHARGE:
+            self.station = (c["station_id"], tuple(c["pos"]))
+            self.phase = Phase.CHARGING if self.pos == self.station[1] else Phase.TO_CHARGER
+        elif self.station is not None and self.phase in (Phase.TO_CHARGER, Phase.CHARGING):
+            pass                             # дубликат выдачи слота
+        else:                                # устаревший grant: сразу вернуть слот
+            self.send(self.charger_manager_id, Performative.INFORM, Topic.CHARGE_RELEASE,
+                      {"station_id": c["station_id"]})
+
+    # ============================ оценки ============================
+    def _backlog(self, now: int):
+        """Возвращает (время освобождения, позиция после очереди, суммарный путь)."""
+        cfg = self.env.cfg
+        t, pos, dist = float(now), self.pos, 0
+        if self.phase == Phase.CHARGING:
+            t += max(0.0, cfg.charge_target - self.battery) / cfg.charge_rate
+        elif self.phase in (Phase.WAIT_CHARGE, Phase.TO_CHARGER):
+            t += 5 + max(0.0, cfg.charge_target - self.battery) / cfg.charge_rate
+        if self.current is not None:
+            c = self.current
+            if self.phase == Phase.TO_PICKUP:
+                t += self.eta(pos, c.pickup, self.speed) + self.eta(c.pickup, c.dropoff, self.speed)
+                dist += manhattan(pos, c.pickup) + c.distance
+            else:
+                t += self.eta(pos, c.dropoff, self.speed)
+                dist += manhattan(pos, c.dropoff)
+            pos = c.dropoff
+        for q in self.queue:
+            t += self.eta(pos, q.pickup, self.speed) + self.eta(q.pickup, q.dropoff, self.speed)
+            dist += manhattan(pos, q.pickup) + q.distance
+            pos = q.dropoff
+        return t, pos, dist
+
+    def estimate_completion(self, task: TaskDescriptor, now: int) -> Optional[float]:
+        """Собственная (точная) оценка времени завершения задачи. None = не могу взять."""
+        cfg = self.env.cfg
+        if self.phase == Phase.BROKEN or task.weight > self.capacity:
+            return None
+        if len(self.queue) + (1 if self.current else 0) >= cfg.max_queue:
+            return None
+        t, pos, dist = self._backlog(now)
+        finish = t + self.eta(pos, task.pickup, self.speed) \
+            + self.eta(task.pickup, task.dropoff, self.speed)
+        need = (dist + manhattan(pos, task.pickup) + task.distance) * cfg.consume_per_cell
+        charging_now = self.phase in (Phase.CHARGING, Phase.WAIT_CHARGE, Phase.TO_CHARGER)
+        battery = cfg.charge_target if charging_now else self.battery
+        deficit = need + cfg.battery_reserve - battery
+        if deficit > 0:                      # потребуется дозарядка
+            finish += deficit / cfg.charge_rate + 5
+        return finish
+
+    # ============================== цикл ==============================
+    def act(self, now: int) -> None:
+        if self.phase == Phase.BROKEN:
+            return
+        cfg = self.env.cfg
+        self.env.allocation.robot_on_tick(self, now)
+        if self.current is not None:
+            self.busy_ticks += 1
+        if self.phase == Phase.IDLE:
+            self._decide(now)
+        if self.phase in _MOVING:
+            self._advance(now)
+        elif self.phase == Phase.CHARGING:
+            self._charge()
+        elif self.phase == Phase.WAIT_CHARGE:
+            self.wait_charge_ticks += 1
+            if now - (self.charge_requested_at or 0) >= cfg.charge_retry_ticks:
+                self._request_charge(now)    # запрос или ответ мог потеряться
+        if self.phase != Phase.BROKEN and now - self._last_hb >= cfg.heartbeat_period:
+            self._heartbeat(now)
+
+    def _decide(self, now: int) -> None:
+        cfg = self.env.cfg
+        if self.queue:
+            task = self.queue[0]
+            need = (manhattan(self.pos, task.pickup) + task.distance) * cfg.consume_per_cell
+            if self.battery - need < cfg.battery_reserve:
+                self._request_charge(now)
+                return
+            self.queue.pop(0)
+            self.current, self.phase = task, Phase.TO_PICKUP
+        elif self.battery < cfg.low_battery:
+            self._request_charge(now)
+
+    def _request_charge(self, now: int) -> None:
+        if not self.require(Permission.REQUEST_RESOURCE):
+            return
+        self.phase, self.charge_requested_at = Phase.WAIT_CHARGE, now
+        self.send(self.charger_manager_id, Performative.REQUEST, Topic.CHARGE_REQUEST,
+                  {"pos": self.pos, "battery": round(self.battery, 1),
+                   "queue_len": len(self.queue)},
+                  conv=f"chg-{self.id}")
+
+    def _advance(self, now: int) -> None:
+        if self.phase == Phase.TO_PICKUP:
+            target = self.current.pickup
+        elif self.phase == Phase.TO_DROPOFF:
+            target = self.current.dropoff
+        else:
+            target = self.station[1]
+        arrived = self._move_towards(target)
+        if self.phase == Phase.BROKEN or not arrived:
+            return
+        if self.phase == Phase.TO_PICKUP:
+            self.env.world.on_started(self.current.task_id, self.id, now)
+            self.phase = Phase.TO_DROPOFF
+        elif self.phase == Phase.TO_DROPOFF:
+            task = self.current
+            self.completed_ids.append(task.task_id)
+            if self.env.world.on_completed(task.task_id, self.id, now):
+                self.tasks_done += 1
+            self.send(self.dispatcher_id, Performative.CONFIRM, Topic.TASK_DONE,
+                      {"task_id": task.task_id, "t_done": now}, conv=task.task_id)
+            self.current, self.phase = None, Phase.IDLE
+        elif self.phase == Phase.TO_CHARGER:
+            self.phase = Phase.CHARGING
+
+    def _move_towards(self, target: Point) -> bool:
+        """Движение по сетке (сначала по x, потом по y). True, если цель достигнута."""
+        x, y = self.pos
+        tx, ty = target
+        moved = 0
+        while moved < self.speed and (x, y) != (tx, ty):
+            if x != tx:
+                x += 1 if tx > x else -1
+            else:
+                y += 1 if ty > y else -1
+            moved += 1
+        self.pos = (x, y)
+        self.distance += moved
+        self.battery -= moved * self.env.cfg.consume_per_cell
+        if self.battery <= 0:
+            self.break_down("battery_depleted")
+        return self.pos == target
+
+    def _charge(self) -> None:
+        cfg = self.env.cfg
+        self.battery = min(100.0, self.battery + cfg.charge_rate)
+        self.charge_ticks += 1
+        if self.battery >= cfg.charge_target:
+            self.send(self.charger_manager_id, Performative.INFORM, Topic.CHARGE_RELEASE,
+                      {"station_id": self.station[0] if self.station else None})
+            self.station, self.phase = None, Phase.IDLE
+
+    def _heartbeat(self, now: int) -> None:
+        t, pos, _ = self._backlog(now)
+        payload = {
+            "pos": self.pos,
+            "battery": round(self.battery, 1),
+            "phase": self.phase.value,
+            "queue_len": len(self.queue) + (1 if self.current else 0),
+            "busy_until": t,
+            "pos_after_queue": pos,
+            "capacity": self.capacity,
+            "speed": self.speed,
+        }
+        if self.env.cfg.assign_ack:
+            payload["task_ids"] = ([self.current.task_id] if self.current else []) \
+                + [q.task_id for q in self.queue]
+            payload["done_ids"] = self.completed_ids[-20:]
+        self.send(self.dispatcher_id, Performative.INFORM, Topic.ROBOT_STATE, payload)
+        self._last_hb = now
+
+    # ============================== отказ ==============================
+    def break_down(self, reason: str) -> None:
+        """Отказ робота: все его задачи теряются, heartbeat прекращается."""
+        if self.phase == Phase.BROKEN:
+            return
+        self.phase = Phase.BROKEN
+        lost = ([self.current] if self.current else []) + self.queue
+        for t in lost:
+            self.env.world.on_lost(t.task_id, self.id, self.env.now)
+        self.current, self.queue = None, []
+        self.env.tracer.log("robot_broken", agent=self.id, reason=reason)
+
+##### mas\agents\monitor.py
+
+from __future__ import annotations
+
+from collections import Counter
+from typing import Any, Callable, Dict, List, Optional
+
+from ..core.agent import BaseAgent
+from ..core.types import Role, Topic
+
+# Ограничение: принимает аудит-событие, возвращает описание нарушения или None.
+Constraint = Callable[[Dict[str, Any]], Optional[str]]
+
+
+def deadline_constraint(ev: Dict[str, Any]) -> Optional[str]:
+    if ev["event"] == "task_done" and ev.get("deadline") is not None:
+        t = ev.get("t_done", ev["t"])
+        if t > ev["deadline"]:
+            return f"Просрочка {ev['task_id']} на {t - ev['deadline']} тиков"
+    return None
+
+
+def charger_capacity_constraint(ev: Dict[str, Any]) -> Optional[str]:
+    if ev["event"] == "charge_grant" and ev["occupancy"] > ev["capacity"]:
+        return f"Превышена вместимость станции {ev['station']}"
+    return None
+
+
+# Реестр ограничений. Сюда добавляются новые (ЛР3: справедливость, лимиты и т. п.).
+DEFAULT_CONSTRAINTS: Dict[str, Constraint] = {
+    "deadline": deadline_constraint,
+    "charger_capacity": charger_capacity_constraint,
+}
+
+
+class Monitor(BaseAgent):
+    role = Role.MONITOR
+
+    def __init__(self, agent_id, env,
+                 constraints: Optional[Dict[str, Constraint]] = None) -> None:
+        super().__init__(agent_id, env)
+        self.constraints = constraints or dict(DEFAULT_CONSTRAINTS)
+        self.events: List[Dict[str, Any]] = []
+        self.counters: Counter = Counter()
+        self.violations: List[Dict[str, Any]] = []
+
+    def on_message(self, msg) -> None:
+        if msg.topic != Topic.AUDIT_EVENT:
+            return
+        ev = msg.content
+        self.events.append(ev)
+        self.counters[ev["event"]] += 1
+        for name, check in self.constraints.items():
+            detail = check(ev)
+            if detail:
+                self.violations.append({"t": self.env.now, "constraint": name,
+                                        "detail": detail})
+                self.env.tracer.log("violation", constraint=name, detail=detail)
+
+##### mas\mechanisms\negotiation\types.py
+
+from __future__ import annotations
+from dataclasses import dataclass
+from enum import Enum
+from typing import Optional
+
+CHARGE_CHANNEL = "charge"
+
+
+class ChargeTopic(str, Enum):
+    REQUEST = "charge.request"
+    GRANT = "charge.grant"
+    WAIT = "charge.wait"
+    ARRIVED = "charge.arrived"
+    RELEASE = "charge.release"
+    PREEMPT = "charge.preempt"
+    SANCTION = "charge.sanction"
+
+
+ROBOT_TO_ARBITER = {ChargeTopic.REQUEST, ChargeTopic.ARRIVED, ChargeTopic.RELEASE}
+ARBITER_TO_ROBOT = {ChargeTopic.GRANT, ChargeTopic.WAIT, ChargeTopic.PREEMPT, ChargeTopic.SANCTION}
+
+
+@dataclass
+class Claim:
+    rid: int
+    t_req: int
+    t_seen: int
+    battery: float
+    cap: float
+    burn: float
+    eta: float
+    need: float
+    slack: Optional[float] = None
+    tburn: Optional[float] = None   # расход энергии в пути, энергии/такт
+
+    def margin_at(self, now: int) -> float:
+        """Тактов до обязательного выезда на зарядку (с учётом энергии на дорогу)."""
+        tb = self.burn if self.tburn is None else self.tburn
+        return (self.battery - tb * self.eta) / max(self.burn, 1e-9) - (now - self.t_seen)
+
+
+@dataclass
+class Out:
+    rid: int              # адресат (робот)
+    topic: ChargeTopic
+    payload: dict
+
+
+@dataclass
+class Slot:
+    sid: int
+    holder: Optional[int] = None
+    reserved_for: Optional[int] = None
+    grant_deadline: int = 0
+    lease_end: int = 0
+    lease_ticks: int = 0
+    busy_until: int = 0
+    charging_since: int = 0
+    holder_claim: Optional[Claim] = None
+    preempt_by: Optional[int] = None
+    preempt_deadline: int = 0
+    last_preempt_msg: int = -99
+    # очередь "следующий": получил grant заранее, пока слот ещё занят
+    nxt: Optional[Claim] = None
+    nxt_lease: int = 0
+    nxt_deadline: int = 0
+
+    def is_free(self) -> bool:
+        return self.holder is None and self.reserved_for is None
+
+    def reset(self) -> None:
+        self.__dict__.update(Slot(self.sid).__dict__)
+
+##### mas\mechanisms\negotiation\client.py
+
+from __future__ import annotations
+from dataclasses import dataclass
+from typing import Optional
+
+from .config import NegotiationConfig
+from .types import ChargeTopic as T
+
+
+@dataclass
+class RobotView:
+    battery: float
+    cap: float
+    burn: float                       # худший расход, энергии/такт
+    eta: float                        # тактов до станции
+    slack: Optional[float] = None     # min(дедлайн - now - остаток работы)
+    charging: bool = False
+    burn_idle: Optional[float] = None  # расход в простое (на паузе)
+    burn_travel: Optional[float] = None
+
+    @property
+    def soc(self) -> float:
+        return self.battery / self.cap
+
+    @property
+    def margin(self) -> float:
+        tb = self.burn if self.burn_travel is None else self.burn_travel
+        return (self.battery - tb * self.eta) / max(self.burn, 1e-9)
+
+
+class ChargeClient:
+    IDLE, ASKING, GRANTED, CHARGING = range(4)
+
+    def __init__(self, rid: int, cfg: NegotiationConfig, selfish: bool = False):
+        self.rid, self.cfg, self.selfish = rid, cfg, selfish
+        self.state = self.IDLE
+        self.last_req = -10**9
+        self.eta_wait = 0.0
+        self.cool_until = 0
+        self.hold_left: Optional[int] = None
+        self.paused = False        # ждёт слот: сбросил задачи, новых не берёт (гистерезис)
+        self.force_req = False     # вытеснен: подать заявку снова, не дожидаясь порога SoC
+        self._rel: list[tuple[int, dict]] = []
+
+    @property
+    def go_to_station(self) -> bool:
+        return self.state == self.GRANTED
+
+    def accept_tasks(self, v: RobotView) -> bool:
+        """Переговорное решение: работать, пока ждём, или встать на паузу.
+        Пауза необратима до grant (иначе eta_wait «мигает» и робот дёргается)."""
+        if self.state in (self.GRANTED, self.CHARGING):
+            return False
+        if self.state == self.ASKING:
+            if not self.paused and v.margin - self.eta_wait <= self.cfg.safe_margin:
+                self.paused = True
+            return not self.paused
+        return True
+
+    def step(self, now: int, v: RobotView) -> list[tuple]:
+        out = []
+        while self._rel and self._rel[0][0] <= now:
+            out.append((T.RELEASE, self._rel.pop(0)[1]))
+        c = self.cfg
+        if self.state == self.IDLE:
+            if (v.soc <= c.soc_request or self.force_req) and not v.charging and now >= self.cool_until:
+                self.paused, self.eta_wait, self.force_req = False, 0.0, False
+                out.append(self._request(now, v))
+                self.state = self.ASKING
+        elif self.state == self.ASKING:
+            if now - self.last_req >= c.req_retry:
+                out.append(self._request(now, v))
+        elif self.state == self.GRANTED:
+            if v.charging:
+                self.state, self.hold_left = self.CHARGING, None
+                out.append((T.ARRIVED, {}))
+        elif self.state == self.CHARGING:
+            if v.battery >= v.cap * c.soc_target:
+                if self.selfish and self.hold_left is None:
+                    self.hold_left = c.selfish_hold
+                if self.hold_left is not None and self.hold_left > 0:
+                    self.hold_left -= 1
+                else:
+                    out += self._release(now, False)
+        return out
+
+    def on_message(self, topic, payload: dict, now: int) -> list[tuple]:
+        out = []
+        if topic == T.GRANT:
+            if self.state in (self.IDLE, self.ASKING):
+                self.state, self.paused = self.GRANTED, False
+        elif topic == T.WAIT:
+            if self.state == self.ASKING:
+                self.eta_wait = payload.get("eta_wait", 0.0)
+        elif topic == T.PREEMPT:
+            if self.state == self.CHARGING:
+                out += self._release(now, True)
+        elif topic == T.SANCTION:
+            if payload.get("evict") and self.state == self.CHARGING:
+                out += self._release(now, False)
+            elif payload.get("kind") == "no_show" and self.state == self.GRANTED:
+                self.state, self.paused = self.IDLE, False
+                self.cool_until = now + self.cfg.req_retry
+        return out
+
+    # --- внутреннее ---
+    def _request(self, now, v):
+        self.last_req = now
+        batt = v.battery * (self.cfg.selfish_understate if self.selfish else 1.0)
+        # на паузе робот реально тратит только расход простоя
+        burn = v.burn_idle if (self.paused and v.burn_idle is not None) else v.burn
+        return (T.REQUEST, dict(battery=batt, cap=v.cap, burn=burn, eta=v.eta,
+                                need=max(0.0, v.cap * self.cfg.soc_target - v.battery),
+                                slack=v.slack, tburn=v.burn_travel))
+
+    def _release(self, now, preempted):
+        p = {"preempted": preempted}
+        self._rel += [(now + 2, p), (now + 4, p)]
+        self.state, self.cool_until, self.hold_left = self.IDLE, now + 3, None
+        self.paused, self.force_req = False, preempted
+        return [(T.RELEASE, p)]
+
+##### mas\mechanisms\negotiation\config.py
+
+from __future__ import annotations
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class NegotiationConfig:
+    policy: str = "none"          # none|fcfs|priority|full|full-norep|full-nopreempt|full-noverify
+    n_slots: int = 1
+    charge_rate: float = 4.0      # энергии/такт
+    soc_request: float = 0.45     # порог подачи заявки
+    soc_target: float = 0.80
+    safe_margin: float = 6.0      # тактов: ниже - робот не берёт новые задачи
+    req_retry: int = 6
+    lease_margin: int = 4
+    arrive_grace: int = 12
+    watchdog: int = 40            # страховка для политик без санкций
+    default_service: float = 12.0
+    # срочность / приоритет
+    t_batt: float = 25.0
+    t_dead: float = 25.0
+    w_batt: float = 1.0
+    w_dead: float = 0.8
+    w_age: float = 0.02
+    # вытеснение
+    preempt_margin: float = 5.0
+    preempt_hold_margin: float = 20.0
+    preempt_grace: int = 4
+    # репутация и санкции
+    rep_min: float = 0.2
+    rep_recover: float = 0.002
+    rep_reward: float = 0.02
+    pen_no_show: float = 0.10
+    pen_overstay: float = 0.20
+    pen_false_claim: float = 0.25
+    pen_cooldown: int = 20
+    verify_tol: float = 0.10      # доля ёмкости
+    tel_fresh: int = 12
+    # эгоистичные агенты
+    selfish_frac: float = 0.25
+    selfish_understate: float = 0.5
+    selfish_hold: int = 15
+    # R13
+    max_wait_bound: int = 400
+    lookahead: bool = True        # предварительная выдача следующему, пока текущий заряжается
+    alive_timeout: int = 25
+    preempt_floor: float = 3.0  # претендент должен успеть дожить до освобождения слота
+    preempt_hold_soc: float = 0.5  # держатель вытесняется только если заряжен >= 50%
+    preempt_alive: int = 12  # заявка претендента не старше (отсекает "призраков")
+    preempt_immunity: int = 150  # иммунитет участников вытеснения (против пинг-понга)
+    preempt_credit: int = 30  # кредит ожидания вытесненного ограничен
+    # тактов без заявки/телеметрии -> робот считается мёртвым (как R8)

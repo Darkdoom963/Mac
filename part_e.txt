@@ -1,0 +1,265 @@
+﻿
+##### mas\agents\charger_manager.py
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+from ..core.agent import BaseAgent
+from ..core.types import Performative, Permission, Role, Topic
+from ..domain.geometry import manhattan
+
+
+class ChargerManager(BaseAgent):
+    role = Role.CHARGER_MANAGER
+
+    def __init__(self, agent_id, env, monitor_id: Optional[str] = None) -> None:
+        super().__init__(agent_id, env)
+        self.monitor_id = monitor_id
+        self.stations = {s.station_id: s for s in env.world.stations}
+        # station_id -> {robot_id: тик окончания аренды}
+        self.occupancy: Dict[str, Dict[str, int]] = {sid: {} for sid in self.stations}
+        self.queue: List[Dict[str, Any]] = []
+        self.wait_times: List[int] = []
+
+    def _holder_station(self, robot: str) -> Optional[str]:
+        for sid, occ in self.occupancy.items():
+            if robot in occ:
+                return sid
+        return None
+
+    # ============================ сообщения ============================
+    def on_message(self, msg) -> None:
+        now = self.env.now
+        if msg.topic == Topic.CHARGE_REQUEST:
+            self._enqueue(msg, now)
+        elif msg.topic == Topic.CHARGE_RELEASE:
+            sid = self._holder_station(msg.sender)
+            if sid is not None:
+                del self.occupancy[sid][msg.sender]
+
+    def _enqueue(self, msg, now: int) -> None:
+        sid = self._holder_station(msg.sender)
+        if sid is not None:                  # слот уже выдан (grant мог потеряться): повторить
+            self._send_grant(msg.sender, sid)
+            return
+        for req in self.queue:
+            if req["robot"] == msg.sender:   # повторный запрос: обновить данные, место сохранить
+                req.update(battery=msg.content["battery"], pos=tuple(msg.content["pos"]))
+                return
+        self.queue.append({"robot": msg.sender, "t_req": now,
+                           "pos": tuple(msg.content["pos"]),
+                           "battery": msg.content["battery"],
+                           "queue_len": msg.content["queue_len"]})
+
+    # ============================== такты ==============================
+    def act(self, now: int) -> None:
+        for sid, occ in self.occupancy.items():          # истечение аренды (R5)
+            for robot, end in list(occ.items()):
+                if now >= end:
+                    del occ[robot]
+                    self.send(robot, Performative.INFORM, Topic.CHARGE_REVOKE,
+                              {"station_id": sid})
+                    self.audit("lease_expired", robot=robot, station=sid)
+        self._grant(now)
+
+    def _free_slots(self) -> int:
+        return sum(s.capacity - len(self.occupancy[sid])
+                   for sid, s in self.stations.items())
+
+    def _grant(self, now: int) -> None:
+        if not self.queue or self._free_slots() <= 0:
+            return
+        if not self.require(Permission.ALLOCATE_RESOURCE):
+            return
+        # конфликт за слоты разрешает подключаемая политика (ЛР3)
+        chosen = self.env.conflict_policy.select(list(self.queue), self._free_slots(), now)
+        for req in chosen:
+            free = [sid for sid, s in self.stations.items()
+                    if len(self.occupancy[sid]) < s.capacity]
+            if not free:
+                break
+            sid = min(free, key=lambda x: manhattan(self.stations[x].pos, req["pos"]))
+            self.occupancy[sid][req["robot"]] = now + self.env.cfg.lease_ticks
+            self.queue.remove(req)
+            self.wait_times.append(now - req["t_req"])
+            self._send_grant(req["robot"], sid)
+            self.audit("charge_grant", robot=req["robot"], station=sid,
+                       occupancy=len(self.occupancy[sid]),
+                       capacity=self.stations[sid].capacity)
+
+    def _send_grant(self, robot: str, sid: str) -> None:
+        self.send(robot, Performative.INFORM, Topic.CHARGE_GRANT,
+                  {"station_id": sid, "pos": self.stations[sid].pos})
+
+##### mas\sim\builder.py
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from typing import Callable, Dict, List, Optional
+
+from ..agents.charger_manager import ChargerManager
+from ..agents.dispatcher import Dispatcher
+from ..agents.monitor import Monitor
+from ..agents.order_source import OrderSource
+from ..agents.robot import Robot
+from ..config import ScenarioConfig
+from ..core.agent import BaseAgent
+from ..core.bus import MessageBus
+from ..core.tracer import Tracer
+from ..domain.tools import ToolBox
+from ..domain.world import ChargingStation, World
+from ..env import Environment
+from ..mechanisms.allocation import create_allocation
+from ..mechanisms.negotiation import create_conflict_policy
+from ..spec import WAREHOUSE_SPEC, MASSpec
+
+
+@dataclass
+class System:
+    env: Environment
+    agents: List[BaseAgent]          # порядок в списке = порядок обработки в тике
+    order_source: OrderSource
+    dispatcher: Dispatcher
+    charger_manager: ChargerManager
+    monitor: Monitor
+    robots: Dict[str, Robot]
+
+
+def build_system(cfg: ScenarioConfig, spec: Optional[MASSpec] = None,
+                 robot_factory: Optional[Callable[..., Robot]] = None,
+                 manager_factory: Optional[Callable[..., ChargerManager]] = None) -> System:
+    """robot_factory(rid, env, **kwargs) и manager_factory(id, env, monitor_id=...) нужны ЛР3;
+    по умолчанию собирается система ЛР1-2."""
+    spec = spec or WAREHOUSE_SPEC
+    make_robot = robot_factory or Robot
+    make_manager = manager_factory or ChargerManager
+    tracer = Tracer()
+    # отдельные генераторы случайных чисел: поток заявок (seed), шина (seed+1), роботы (seed+2)
+    bus = MessageBus(tracer, random.Random(cfg.seed + 1), spec.channels,
+                     cfg.latency, cfg.loss_prob)
+
+    stations = [
+        ChargingStation(f"S{i + 1}", (0, (i + 1) * cfg.height // (cfg.n_chargers + 1)),
+                        cfg.charger_capacity)
+        for i in range(cfg.n_chargers)
+    ]
+    world = World(cfg.width, cfg.height, stations)
+
+    env = Environment(
+        cfg=cfg, spec=spec, rng=random.Random(cfg.seed),
+        tracer=tracer, bus=bus,
+        world=world, tools=ToolBox(),
+        allocation=create_allocation(cfg.allocation),
+        conflict_policy=create_conflict_policy(cfg.conflict_policy),
+    )
+
+    monitor = Monitor("monitor", env)
+    dispatcher = Dispatcher("dispatcher", env, "order_source", monitor_id="monitor")
+    source = OrderSource("order_source", env, "dispatcher")
+    manager = make_manager("charger_mgr", env, monitor_id="monitor")
+
+    rr = random.Random(cfg.seed + 2)
+    robots: Dict[str, Robot] = {}
+    for i in range(cfg.n_robots):
+        rid = f"robot_{i + 1}"
+        robots[rid] = make_robot(
+            rid, env,
+            pos=(rr.randrange(cfg.width), rr.randrange(cfg.height)),
+            battery=rr.uniform(60, 100),
+            speed=rr.choice(cfg.robot_speeds),
+            capacity=cfg.robot_capacity * rr.uniform(0.7, 1.3),
+            dispatcher_id="dispatcher",
+            charger_manager_id="charger_mgr",
+            hb_offset=i % cfg.heartbeat_period,
+        )
+
+    agents: List[BaseAgent] = [source, dispatcher, manager, *robots.values(), monitor]
+    return System(env, agents, source, dispatcher, manager, monitor, robots)
+
+##### mas\mechanisms\negotiation\policy.py
+
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from .config import NegotiationConfig
+from .types import Claim
+
+
+class ConflictPolicy(ABC):
+    """Интерфейс политики разрешения конфликта за слот зарядки."""
+    name = "base"
+    sanctions = False     # штрафы/эвикция по аренде
+    verify = False        # сверка заявки с телеметрией
+    preemption = False    # вытеснение удерживающего слот
+
+    def __init__(self, cfg: NegotiationConfig):
+        self.cfg = cfg
+
+    @abstractmethod
+    def score(self, c: Claim, now: int, rep: float) -> float:
+        """Больше - выше приоритет."""
+
+    def preempt_ok(self, chm: float, hold_soc: float, remaining: float, ch_eta: float) -> bool:
+        return False
+
+    # --- общие компоненты срочности ---
+    def u_batt(self, c: Claim, now: int) -> float:
+        return 1.0 / (1.0 + max(c.margin_at(now), 0.0) / self.cfg.t_batt)
+
+    def u_dead(self, c: Claim, now: int) -> float:
+        if c.slack is None:
+            return 0.0
+        s = c.slack - (now - c.t_seen)
+        return 1.0 / (1.0 + max(s, 0.0) / self.cfg.t_dead)
+
+
+class FCFSPolicy(ConflictPolicy):
+    name = "fcfs"
+
+    def score(self, c, now, rep):
+        return -float(c.t_req)
+
+
+class PriorityPolicy(ConflictPolicy):
+    name = "priority"
+
+    def score(self, c, now, rep):
+        k = self.cfg
+        return (k.w_batt * self.u_batt(c, now) + k.w_dead * self.u_dead(c, now)
+                + k.w_age * (now - c.t_req))
+
+
+class ReputationPolicy(PriorityPolicy):
+    name = "full"
+
+    def __init__(self, cfg, sanctions=True, verify=True, preemption=True, use_rep=True):
+        super().__init__(cfg)
+        self.sanctions, self.verify = sanctions, verify
+        self.preemption, self.use_rep = preemption, use_rep
+
+    def score(self, c, now, rep):
+        k = self.cfg
+        r = rep if self.use_rep else 1.0
+        return (r * (k.w_batt * self.u_batt(c, now) + k.w_dead * self.u_dead(c, now))
+                + k.w_age * (now - c.t_req))
+
+    def preempt_ok(self, chm, hold_soc, remaining, ch_eta):
+        k = self.cfg
+        return (self.preemption
+                and hold_soc >= k.preempt_hold_soc
+                and k.preempt_floor <= chm < remaining - ch_eta)
+
+
+def make_policy(name: str, cfg: NegotiationConfig):
+    table = {
+        "fcfs": lambda c: FCFSPolicy(c),
+        "priority": lambda c: PriorityPolicy(c),
+        "full": lambda c: ReputationPolicy(c),
+        "full-norep": lambda c: ReputationPolicy(c, use_rep=False),
+        "full-nopreempt": lambda c: ReputationPolicy(c, preemption=False),
+        "full-noverify": lambda c: ReputationPolicy(c, verify=False),
+        "full-nosanc": lambda c: ReputationPolicy(c, sanctions=False),
+    }
+    return table[name](cfg)

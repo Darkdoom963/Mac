@@ -1,0 +1,966 @@
+﻿
+##### mas\config.py
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field, fields, asdict
+from typing import List
+
+
+@dataclass
+class ScenarioConfig:
+    # --- общее
+    seed: int = 42
+    max_ticks: int = 800
+    # --- мир
+    width: int = 20
+    height: int = 20
+    n_chargers: int = 1
+    charger_capacity: int = 2
+    # --- заявки
+    n_tasks: int = 30
+    arrival_rate: float = 0.5        # вероятность появления заявки в тик
+    deadline_base: int = 10
+    deadline_slack: float = 2.0
+    max_task_weight: float = 3.5
+    # --- роботы
+    n_robots: int = 5
+    robot_speeds: List[int] = field(default_factory=lambda: [1, 2])
+    robot_capacity: float = 5.0      # номинал; фактически умножается на U(0.7, 1.3)
+    max_queue: int = 3
+    consume_per_cell: float = 0.5
+    charge_rate: float = 5.0
+    charge_target: float = 95.0
+    low_battery: float = 25.0
+    battery_reserve: float = 16.0
+    charge_retry_ticks: int = 20
+    heartbeat_period: int = 5
+    liveness_factor: int = 3         # отказ = нет heartbeat дольше period * factor
+    # --- менеджер зарядки
+    lease_ticks: int = 80
+    # --- связь
+    latency: int = 1                 # >= 1
+    loss_prob: float = 0.0
+    # --- механизмы (подставляются по имени)
+    allocation: str = "centralized"
+    conflict_policy: str = "fcfs"
+    retry_period: int = 5
+    cnp_bid_window: int = 4
+    auction_invited: int = 3        # сколько роботов приглашает аукцион
+    assign_ack: bool = False        # сверка назначений по heartbeat с повтором
+    ack_grace: int = 12             # тиков до первого сомнения; >= 2*period + 2*latency
+    order_ack: bool = False      # заказчик повторяет task.new до task.received
+    task_cancel: bool = False       # отмена дублей: диспетчер снимает задачу с лишних держателей
+    order_retry: int = 8         # через сколько тиков повторять (>= 2*latency + 2)
+    order_max_tries: int = 8     # максимум отправок одной заявки
+    # веса стоимости координации C = a*msg/задачу + b*задержка + g*повторы/задачу
+    cost_alpha: float = 1.0
+    cost_beta: float = 1.0
+    cost_gamma: float = 3.0
+
+    @classmethod
+    def from_json(cls, path: str) -> "ScenarioConfig":
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        unknown = set(data) - {fld.name for fld in fields(cls)}
+        if unknown:
+            raise ValueError(f"Неизвестные параметры сценария: {unknown}")
+        return cls(**data)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+##### mas\core\types.py
+
+from enum import Enum
+
+
+class Role(str, Enum):
+    ORDER_SOURCE = "order_source"
+    DISPATCHER = "dispatcher"
+    ROBOT = "robot"
+    CHARGER_MANAGER = "charger_manager"
+    MONITOR = "monitor"
+
+
+class Permission(str, Enum):
+    PUBLISH_TASK = "publish_task"
+    ASSIGN_TASK = "assign_task"
+    EXECUTE_TASK = "execute_task"
+    BID_FOR_TASK = "bid_for_task"
+    DELEGATE_TASK = "delegate_task"
+    REQUEST_RESOURCE = "request_resource"
+    ALLOCATE_RESOURCE = "allocate_resource"
+    USE_ROUTE_PLANNER = "use_route_planner"
+    READ_AUDIT = "read_audit"
+    RAISE_ALARM = "raise_alarm"
+
+
+class Performative(str, Enum):
+    """Коммуникативные акты (по мотивам FIPA-ACL)."""
+    REQUEST = "request"
+    INFORM = "inform"
+    CFP = "cfp"
+    PROPOSE = "propose"
+    REFUSE = "refuse"
+    ACCEPT_PROPOSAL = "accept-proposal"
+    REJECT_PROPOSAL = "reject-proposal"
+    CONFIRM = "confirm"
+    FAILURE = "failure"
+    CANCEL = "cancel"
+
+
+class Topic:
+    """Темы сообщений. Канал в спецификации разрешает конкретные темы."""
+    TASK_NEW = "task.new"
+    TASK_ASSIGN = "task.assign"
+    TASK_CFP = "task.cfp"
+    TASK_BID = "task.bid"
+    TASK_AWARD = "task.award"
+    TASK_REJECT = "task.reject"
+    TASK_DECLINE = "task.decline"
+    TASK_DELEGATE = "task.delegate"
+    TASK_DONE = "task.done"
+    TASK_FAIL = "task.fail"
+    TASK_RECEIVED = "task.received"
+    TASK_CANCEL = "task.cancel"
+    ROBOT_STATE = "robot.state"
+    CHARGE_REQUEST = "charge.request"
+    CHARGE_GRANT = "charge.grant"
+    CHARGE_RELEASE = "charge.release"
+    CHARGE_REVOKE = "charge.revoke"
+    AUDIT_EVENT = "audit.event"
+    ALARM = "monitor.alarm"
+
+##### mas\core\agent.py
+
+from __future__ import annotations
+
+import math
+from typing import TYPE_CHECKING, Any, Dict, Optional
+
+from .message import Message
+from .types import Performative, Permission, Role, Topic
+from ..domain.geometry import euclid
+from ..domain.tools import ToolUnavailable
+
+if TYPE_CHECKING:
+    from ..env import Environment
+
+
+class BaseAgent:
+    """Базовый агент: почтовый ящик, полномочия, отправка сообщений, цикл step()."""
+    role: Role
+
+    def __init__(self, agent_id: str, env: "Environment") -> None:
+        self.id = agent_id
+        self.env = env
+        self.beliefs: Dict[str, Any] = {}
+        self.monitor_id: Optional[str] = None
+        self.permissions = env.spec.role(self.role).permissions
+        env.bus.register(self.id, self.role)
+
+    @property
+    def state(self) -> str:
+        return "active"
+
+    # --- полномочия
+    def can(self, perm: Permission) -> bool:
+        return perm in self.permissions
+
+    def require(self, perm: Permission) -> bool:
+        if self.can(perm):
+            return True
+        self.env.tracer.log("permission_denied", agent=self.id, permission=perm.value)
+        return False
+
+    # --- коммуникация
+    def send(self, to: str, performative: Performative, topic: str,
+             content: Optional[Dict[str, Any]] = None, conv: Optional[str] = None) -> bool:
+        msg = Message(self.id, to, performative, topic, dict(content or {}), conv)
+        return self.env.bus.send(msg, self.env.now)
+
+    def broadcast(self, role: Role, performative: Performative, topic: str,
+                  content: Optional[Dict[str, Any]] = None, conv: Optional[str] = None) -> int:
+        n = 0
+        for rid in self.env.bus.agents_with_role(role):
+            if rid != self.id:
+                self.send(rid, performative, topic, content, conv)
+                n += 1
+        return n
+
+    def audit(self, event: str, **data: Any) -> None:
+        if self.monitor_id:
+            self.send(self.monitor_id, Performative.INFORM, Topic.AUDIT_EVENT,
+                      {"event": event, "t": self.env.now, **data})
+
+    # --- внешнее средство с деградацией
+    def eta(self, a, b, speed: float) -> int:
+        if self.can(Permission.USE_ROUTE_PLANNER):
+            try:
+                return self.env.tools.route_planner.eta(a, b, speed)
+            except ToolUnavailable:
+                self.env.tracer.log("tool_fallback", agent=self.id, tool="route_planner")
+        # деградированная оценка: по прямой (занижает реальное время)
+        return math.ceil(euclid(a, b) / max(speed, 1))
+
+    # --- жизненный цикл
+    def step(self, now: int) -> None:
+        for msg in self.env.bus.receive(self.id):
+            self.on_message(msg)
+        self.act(now)
+
+    def on_message(self, msg: Message) -> None:  # переопределяется в потомках
+        pass
+
+    def act(self, now: int) -> None:             # переопределяется в потомках
+        pass
+
+##### mas\spec\model.py
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import FrozenSet, List, Tuple
+
+from ..core.types import Permission, Role
+
+
+@dataclass(frozen=True)
+class RoleSpec:
+    role: Role
+    title: str
+    description: str
+    cardinality: str
+    goals: Tuple[str, ...]
+    knowledge: Tuple[str, ...]
+    states: Tuple[str, ...]
+    actions: Tuple[str, ...]
+    permissions: FrozenSet[Permission]
+    tools: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ChannelSpec:
+    name: str
+    src: Role
+    dst: Role
+    topics: Tuple[str, ...]
+    description: str = ""
+    implemented: bool = True        # False = канал зарезервирован под ЛР2-4
+
+
+@dataclass(frozen=True)
+class RelationSpec:
+    """Связь между ролями для диаграммы ролей."""
+    src: Role
+    dst: Role
+    label: str
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    name: str
+    description: str
+    used_by: Tuple[Role, ...]
+    failure_modes: Tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ResourceSpec:
+    name: str
+    description: str
+    contenders: Tuple[Role, ...]
+    conflict: str
+
+
+@dataclass(frozen=True)
+class RuleSpec:
+    rule_id: str
+    text: str
+
+
+@dataclass(frozen=True)
+class ExtensionPoint:
+    lab: str
+    name: str
+    where: str
+    description: str
+
+
+@dataclass(frozen=True)
+class MASSpec:
+    name: str
+    description: str
+    roles: Tuple[RoleSpec, ...]
+    channels: Tuple[ChannelSpec, ...]
+    relations: Tuple[RelationSpec, ...]
+    tools: Tuple[ToolSpec, ...]
+    resources: Tuple[ResourceSpec, ...]
+    rules: Tuple[RuleSpec, ...]
+    extension_points: Tuple[ExtensionPoint, ...]
+
+    def role(self, role: Role) -> RoleSpec:
+        for r in self.roles:
+            if r.role == role:
+                return r
+        raise KeyError(role)
+
+    def validate(self) -> List[str]:
+        """Проверка согласованности спецификации. Пустой список = ошибок нет."""
+        problems: List[str] = []
+        roles = {r.role for r in self.roles}
+        if len(roles) != len(self.roles):
+            problems.append("Дублирующиеся роли")
+        for ch in self.channels:
+            if ch.src not in roles or ch.dst not in roles:
+                problems.append(f"Канал {ch.name}: неизвестная роль")
+            if not ch.topics:
+                problems.append(f"Канал {ch.name}: нет тем")
+        for rel in self.relations:
+            if rel.src not in roles or rel.dst not in roles:
+                problems.append(f"Связь {rel.label}: неизвестная роль")
+        return problems
+
+##### mas\spec\warehouse.py
+
+from ..core.types import Permission as P, Role as R, Topic as T
+from .model import (ChannelSpec, ExtensionPoint, MASSpec, RelationSpec,
+                    ResourceSpec, RoleSpec, RuleSpec, ToolSpec)
+
+# ----------------------------------------------------------------------------
+# Роли: цели, знания, состояния, действия, полномочия, средства
+# ----------------------------------------------------------------------------
+ROLES = (
+    RoleSpec(
+        role=R.ORDER_SOURCE,
+        title="Заказчик (источник заявок)",
+        description="Формирует заявки на перемещение грузов и получает уведомления об их выполнении.",
+        cardinality="1",
+        goals=("Все заявки выполнены в срок",),
+        knowledge=("Собственные заявки и их статусы", "Адрес диспетчера"),
+        states=("generating", "finished"),
+        actions=("создать заявку", "отправить заявку диспетчеру",
+                 "принять уведомление о выполнении"),
+        permissions=frozenset({P.PUBLISH_TASK}),
+    ),
+    RoleSpec(
+        role=R.DISPATCHER,
+        title="Диспетчер (координатор)",
+        description="Единая точка входа заявок. Исполняет выбранный механизм распределения задач.",
+        cardinality="1",
+        goals=("Минимизировать время выполнения и число просрочек",
+               "Минимизировать затраты на координацию (число сообщений)"),
+        knowledge=("Реестр заявок и их статусов",
+                   "Устаревшие оценки состояния роботов (по heartbeat)",
+                   "Список роботов, подозреваемых в отказе"),
+        states=("active (ведёт открытые торги, очередь отложенных заявок, "
+                "восстановление после отказов)",),
+        actions=("принять заявку", "выбрать исполнителя", "назначить задачу",
+                 "объявить торги (CFP)", "присудить задачу",
+                 "переназначить задачу после отказа робота или его отказа от задачи",
+                 "обнаружить отказ по heartbeat", "уведомить заказчика",
+                 "отправить аудит-событие"),
+        permissions=frozenset({P.ASSIGN_TASK, P.USE_ROUTE_PLANNER}),
+        tools=("route_planner",),
+    ),
+    RoleSpec(
+        role=R.ROBOT,
+        title="Робот-курьер (исполнитель)",
+        description="Автономный исполнитель: перевозит грузы, управляет своим зарядом и очередью.",
+        cardinality="N (3..50)",
+        goals=("Выполнять принятые заявки до дедлайна",
+               "Не допускать полной разрядки",
+               "Обеспечить себе доступ к зарядке"),
+        knowledge=("Собственные позиция, заряд, очередь, скорость, грузоподъёмность",
+                   "Координаты зарядных станций (после выдачи слота)",
+                   "Оценки стоимости задач"),
+        states=("idle", "to_pickup", "to_dropoff", "wait_charge",
+                "to_charger", "charging", "broken"),
+        actions=("двигаться", "забрать и сдать груз", "оценить стоимость задачи",
+                 "подать ставку или отказаться", "принять или отклонить назначение",
+                 "запросить и освободить слот зарядки", "отправить heartbeat",
+                 "делегировать задачу пиру (ЛР2)"),
+        permissions=frozenset({P.EXECUTE_TASK, P.BID_FOR_TASK, P.DELEGATE_TASK,
+                               P.REQUEST_RESOURCE, P.USE_ROUTE_PLANNER}),
+        tools=("route_planner",),
+    ),
+    RoleSpec(
+        role=R.CHARGER_MANAGER,
+        title="Менеджер зарядных станций",
+        description="Владелец ограниченного ресурса (слоты зарядки). Разрешает конфликты за слоты.",
+        cardinality="1",
+        goals=("Не превышать вместимость станций",
+               "Использовать слоты эффективно и справедливо"),
+        knowledge=("Станции и их занятость", "Очередь запросов", "Сроки аренды слотов"),
+        states=("active",),
+        actions=("поставить запрос в очередь",
+                 "выбрать победителей политикой ConflictPolicy",
+                 "выдать слот (аренда с таймаутом)",
+                 "отозвать слот по истечении аренды", "отправить аудит-событие"),
+        permissions=frozenset({P.ALLOCATE_RESOURCE}),
+    ),
+    RoleSpec(
+        role=R.MONITOR,
+        title="Монитор (аудитор)",
+        description="Наблюдает за аудит-событиями и фиксирует нарушения общесистемных ограничений.",
+        cardinality="1",
+        goals=("Выявлять нарушения ограничений (дедлайны, вместимость станций)",),
+        knowledge=("Поток аудит-событий",),
+        states=("observing",),
+        actions=("принять событие", "проверить ограничения", "зафиксировать нарушение"),
+        permissions=frozenset({P.READ_AUDIT, P.RAISE_ALARM}),
+    ),
+)
+
+# ----------------------------------------------------------------------------
+# Каналы связи: (роль-источник, роль-получатель, разрешённые темы)
+# ----------------------------------------------------------------------------
+CHANNELS = (
+    ChannelSpec("orders", R.ORDER_SOURCE, R.DISPATCHER, (T.TASK_NEW,),
+                "Публикация заявок"),
+    ChannelSpec("notifications", R.DISPATCHER, R.ORDER_SOURCE, (T.TASK_DONE, T.TASK_FAIL, T.TASK_RECEIVED),
+                "Уведомления заказчику"),
+    ChannelSpec("commands", R.DISPATCHER, R.ROBOT,
+                (T.TASK_ASSIGN, T.TASK_CFP, T.TASK_AWARD, T.TASK_REJECT, T.TASK_CANCEL),
+                "Назначения, торги и отмена задач"),
+    ChannelSpec("reports", R.ROBOT, R.DISPATCHER,
+                (T.ROBOT_STATE, T.TASK_BID, T.TASK_DECLINE, T.TASK_DONE, T.TASK_FAIL),
+                "Heartbeat, ставки, отказы, результаты"),
+    ChannelSpec("peer", R.ROBOT, R.ROBOT,
+                (T.TASK_DELEGATE, T.TASK_CFP, T.TASK_BID, T.TASK_AWARD,
+                 T.TASK_REJECT, T.TASK_DECLINE),
+                "Прямое взаимодействие роботов (аукцион, делегирование; ЛР2)",
+                implemented=False),
+    ChannelSpec("charge_req", R.ROBOT, R.CHARGER_MANAGER,
+                (T.CHARGE_REQUEST, T.CHARGE_RELEASE),
+                "Запрос и освобождение слота"),
+    ChannelSpec("charge_resp", R.CHARGER_MANAGER, R.ROBOT,
+                (T.CHARGE_GRANT, T.CHARGE_REVOKE),
+                "Выдача и отзыв слота"),
+    ChannelSpec("audit_dispatcher", R.DISPATCHER, R.MONITOR, (T.AUDIT_EVENT,),
+                "Аудит диспетчера"),
+    ChannelSpec("audit_charger", R.CHARGER_MANAGER, R.MONITOR, (T.AUDIT_EVENT,),
+                "Аудит менеджера зарядки"),
+    ChannelSpec("alarms", R.MONITOR, R.DISPATCHER, (T.ALARM,),
+                "Тревоги монитора (ЛР4)", implemented=False),
+)
+
+# ----------------------------------------------------------------------------
+# Связи для диаграммы ролей
+# ----------------------------------------------------------------------------
+RELATIONS = (
+    RelationSpec(R.ORDER_SOURCE, R.DISPATCHER, "публикует заявки"),
+    RelationSpec(R.DISPATCHER, R.ORDER_SOURCE, "уведомляет о выполнении"),
+    RelationSpec(R.DISPATCHER, R.ROBOT, "назначает / объявляет торги"),
+    RelationSpec(R.ROBOT, R.DISPATCHER, "heartbeat, ставки, отчёты"),
+    RelationSpec(R.ROBOT, R.ROBOT, "делегирование / торги (ЛР2)"),
+    RelationSpec(R.ROBOT, R.CHARGER_MANAGER, "запрашивает слот зарядки"),
+    RelationSpec(R.CHARGER_MANAGER, R.ROBOT, "выдаёт / отзывает слот"),
+    RelationSpec(R.DISPATCHER, R.MONITOR, "аудит-события"),
+    RelationSpec(R.CHARGER_MANAGER, R.MONITOR, "аудит-события"),
+    RelationSpec(R.MONITOR, R.DISPATCHER, "тревоги (ЛР4)"),
+)
+
+# ----------------------------------------------------------------------------
+# Средства, ресурсы, правила, точки расширения
+# ----------------------------------------------------------------------------
+TOOLS = (
+    ToolSpec("route_planner", "Внешний сервис оценки времени в пути",
+             (R.DISPATCHER, R.ROBOT),
+             ("недоступность (деградация до оценки по прямой)", "искажённые оценки")),
+    ToolSpec("directory", "Каталог агентов по ролям (жёлтые страницы)",
+             (R.DISPATCHER, R.ROBOT), ("устаревшие записи",)),
+    ToolSpec("tracer", "Журнал трасс выполнения (JSONL)", (), ()),
+)
+
+RESOURCES = (
+    ResourceSpec("charging_slots", "Слоты зарядных станций (вместимость ограничена)",
+                 (R.ROBOT,),
+                 "Конкуренция роботов за слоты; политика выбора задаётся ConflictPolicy"),
+    ResourceSpec("tasks", "Заявки как объект конкуренции исполнителей", (R.ROBOT,),
+                 "Конкурирующие ставки при торгах; результат определяет механизм распределения"),
+)
+
+RULES = (
+    RuleSpec("R1", "Агенты взаимодействуют только через шину по разрешённым каналам "
+                   "(роль-источник, роль-получатель, тема); прямой доступ к состоянию "
+                   "другого агента запрещён."),
+    RuleSpec("R2", "Назначать задачи может только роль с полномочием ASSIGN_TASK (диспетчер). "
+                   "Робот вправе принять или отклонить назначение; передача другому роботу "
+                   "возможна только при наличии DELEGATE_TASK."),
+    RuleSpec("R3", "Робот принимает задачу, только если её вес не больше грузоподъёмности "
+                   "и очередь короче max_queue."),
+    RuleSpec("R4", "Задача в любой момент закреплена не более чем за одним исполнителем "
+                   "(если инвариант нарушен, это фиксируется как дублирование выполнения)."),
+    RuleSpec("R5", "Зарядный слот можно использовать только после grant. Вместимость станции "
+                   "не превышается; аренда ограничена по времени (lease) и отзывается "
+                   "по истечении."),
+    RuleSpec("R6", "Робот шлёт heartbeat раз в H тиков. Отсутствие heartbeat дольше H*k тиков "
+                   "означает подозрение на отказ, задачи робота переназначаются."),
+    RuleSpec("R7", "Способ распределения задач и политика разрешения конфликтов задаются "
+                   "конфигурацией и не меняют ни роли, ни каналы."),
+    RuleSpec("R8", "Все сообщения и ключевые события пишутся в трассу."),
+    RuleSpec("R9", "Время дискретно, задержка доставки не меньше 1 тика, порядок обработки "
+                   "агентов фиксирован; при заданном seed эксперимент воспроизводим."),
+)
+
+EXTENSION_POINTS = (
+    ExtensionPoint("ЛР2", "AllocationMechanism", "mas/mechanisms/allocation/",
+                   "Новый механизм = новый класс + регистрация в ALLOCATION_MECHANISMS "
+                   "(аукцион, распределённое делегирование через канал peer)"),
+    ExtensionPoint("ЛР3", "ConflictPolicy", "mas/mechanisms/negotiation/",
+                   "Политики выдачи слотов (приоритеты, штрафы, репутация); "
+                   "ограничения монитора находятся в mas/agents/monitor.py"),
+    ExtensionPoint("ЛР4", "FaultInjector + bus.interceptors", "mas/faults/",
+                   "Диверсии: отказ робота, недоступность инструмента, подмена и потеря "
+                   "сообщений; защита через полномочия, проверки в агентах, лимиты"),
+)
+
+WAREHOUSE_SPEC = MASSpec(
+    name="Склад-МАС: автономные роботы-курьеры",
+    description=("Многоагентная система распределения заявок на внутрискладские перевозки "
+                 "между разнородными роботами с ограниченным ресурсом зарядки."),
+    roles=ROLES,
+    channels=CHANNELS,
+    relations=RELATIONS,
+    tools=TOOLS,
+    resources=RESOURCES,
+    rules=RULES,
+    extension_points=EXTENSION_POINTS,
+)
+
+# Спецификация проверяется при импорте: некорректные данные сразу дадут ошибку.
+assert not WAREHOUSE_SPEC.validate(), WAREHOUSE_SPEC.validate()
+
+##### mas\agents\charger_manager.py
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+from ..core.agent import BaseAgent
+from ..core.types import Performative, Permission, Role, Topic
+from ..domain.geometry import manhattan
+
+
+class ChargerManager(BaseAgent):
+    role = Role.CHARGER_MANAGER
+
+    def __init__(self, agent_id, env, monitor_id: Optional[str] = None) -> None:
+        super().__init__(agent_id, env)
+        self.monitor_id = monitor_id
+        self.stations = {s.station_id: s for s in env.world.stations}
+        # station_id -> {robot_id: тик окончания аренды}
+        self.occupancy: Dict[str, Dict[str, int]] = {sid: {} for sid in self.stations}
+        self.queue: List[Dict[str, Any]] = []
+        self.wait_times: List[int] = []
+
+    def _holder_station(self, robot: str) -> Optional[str]:
+        for sid, occ in self.occupancy.items():
+            if robot in occ:
+                return sid
+        return None
+
+    # ============================ сообщения ============================
+    def on_message(self, msg) -> None:
+        now = self.env.now
+        if msg.topic == Topic.CHARGE_REQUEST:
+            self._enqueue(msg, now)
+        elif msg.topic == Topic.CHARGE_RELEASE:
+            sid = self._holder_station(msg.sender)
+            if sid is not None:
+                del self.occupancy[sid][msg.sender]
+
+    def _enqueue(self, msg, now: int) -> None:
+        sid = self._holder_station(msg.sender)
+        if sid is not None:                  # слот уже выдан (grant мог потеряться): повторить
+            self._send_grant(msg.sender, sid)
+            return
+        for req in self.queue:
+            if req["robot"] == msg.sender:   # повторный запрос: обновить данные, место сохранить
+                req.update(battery=msg.content["battery"], pos=tuple(msg.content["pos"]))
+                return
+        self.queue.append({"robot": msg.sender, "t_req": now,
+                           "pos": tuple(msg.content["pos"]),
+                           "battery": msg.content["battery"],
+                           "queue_len": msg.content["queue_len"]})
+
+    # ============================== такты ==============================
+    def act(self, now: int) -> None:
+        for sid, occ in self.occupancy.items():          # истечение аренды (R5)
+            for robot, end in list(occ.items()):
+                if now >= end:
+                    del occ[robot]
+                    self.send(robot, Performative.INFORM, Topic.CHARGE_REVOKE,
+                              {"station_id": sid})
+                    self.audit("lease_expired", robot=robot, station=sid)
+        self._grant(now)
+
+    def _free_slots(self) -> int:
+        return sum(s.capacity - len(self.occupancy[sid])
+                   for sid, s in self.stations.items())
+
+    def _grant(self, now: int) -> None:
+        if not self.queue or self._free_slots() <= 0:
+            return
+        if not self.require(Permission.ALLOCATE_RESOURCE):
+            return
+        # конфликт за слоты разрешает подключаемая политика (ЛР3)
+        chosen = self.env.conflict_policy.select(list(self.queue), self._free_slots(), now)
+        for req in chosen:
+            free = [sid for sid, s in self.stations.items()
+                    if len(self.occupancy[sid]) < s.capacity]
+            if not free:
+                break
+            sid = min(free, key=lambda x: manhattan(self.stations[x].pos, req["pos"]))
+            self.occupancy[sid][req["robot"]] = now + self.env.cfg.lease_ticks
+            self.queue.remove(req)
+            self.wait_times.append(now - req["t_req"])
+            self._send_grant(req["robot"], sid)
+            self.audit("charge_grant", robot=req["robot"], station=sid,
+                       occupancy=len(self.occupancy[sid]),
+                       capacity=self.stations[sid].capacity)
+
+    def _send_grant(self, robot: str, sid: str) -> None:
+        self.send(robot, Performative.INFORM, Topic.CHARGE_GRANT,
+                  {"station_id": sid, "pos": self.stations[sid].pos})
+
+##### mas\sim\builder.py
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from typing import Dict, List, Optional
+
+from ..agents.charger_manager import ChargerManager
+from ..agents.dispatcher import Dispatcher
+from ..agents.monitor import Monitor
+from ..agents.order_source import OrderSource
+from ..agents.robot import Robot
+from ..config import ScenarioConfig
+from ..core.agent import BaseAgent
+from ..core.bus import MessageBus
+from ..core.tracer import Tracer
+from ..domain.tools import ToolBox
+from ..domain.world import ChargingStation, World
+from ..env import Environment
+from ..mechanisms.allocation import create_allocation
+from ..mechanisms.negotiation import create_conflict_policy
+from ..spec import WAREHOUSE_SPEC, MASSpec
+
+
+@dataclass
+class System:
+    env: Environment
+    agents: List[BaseAgent]          # порядок в списке = порядок обработки в тике
+    order_source: OrderSource
+    dispatcher: Dispatcher
+    charger_manager: ChargerManager
+    monitor: Monitor
+    robots: Dict[str, Robot]
+
+
+def build_system(cfg: ScenarioConfig, spec: Optional[MASSpec] = None) -> System:
+    spec = spec or WAREHOUSE_SPEC
+    tracer = Tracer()
+    # отдельные генераторы случайных чисел: поток заявок (seed), шина (seed+1), роботы (seed+2)
+    bus = MessageBus(tracer, random.Random(cfg.seed + 1), spec.channels,
+                     cfg.latency, cfg.loss_prob)
+
+    stations = [
+        ChargingStation(f"S{i + 1}", (0, (i + 1) * cfg.height // (cfg.n_chargers + 1)),
+                        cfg.charger_capacity)
+        for i in range(cfg.n_chargers)
+    ]
+    world = World(cfg.width, cfg.height, stations)
+
+    env = Environment(
+        cfg=cfg, spec=spec, rng=random.Random(cfg.seed), tracer=tracer, bus=bus,
+        world=world, tools=ToolBox(),
+        allocation=create_allocation(cfg.allocation),
+        conflict_policy=create_conflict_policy(cfg.conflict_policy),
+    )
+
+    monitor = Monitor("monitor", env)
+    dispatcher = Dispatcher("dispatcher", env, "order_source", monitor_id="monitor")
+    source = OrderSource("order_source", env, "dispatcher")
+    manager = ChargerManager("charger_mgr", env, monitor_id="monitor")
+
+    rr = random.Random(cfg.seed + 2)
+    robots: Dict[str, Robot] = {}
+    for i in range(cfg.n_robots):
+        rid = f"robot_{i + 1}"
+        robots[rid] = Robot(
+            rid, env,
+            pos=(rr.randrange(cfg.width), rr.randrange(cfg.height)),
+            battery=rr.uniform(60, 100),
+            speed=rr.choice(cfg.robot_speeds),
+            capacity=cfg.robot_capacity * rr.uniform(0.7, 1.3),
+            dispatcher_id="dispatcher",
+            charger_manager_id="charger_mgr",
+            hb_offset=i % cfg.heartbeat_period,
+        )
+
+    agents: List[BaseAgent] = [source, dispatcher, manager, *robots.values(), monitor]
+    return System(env, agents, source, dispatcher, manager, monitor, robots)
+
+##### mas\sim\simulation.py
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+from ..agents.robot import Phase
+from ..config import ScenarioConfig
+from ..domain.tasks import TaskStatus
+from ..faults.injectors import FaultInjector
+from .builder import System, build_system
+from .metrics import compute_metrics
+
+
+class Simulation:
+    def __init__(self, cfg: ScenarioConfig,
+                 injectors: Optional[List[FaultInjector]] = None) -> None:
+        self.cfg = cfg
+        self.system: System = build_system(cfg)
+        self.injectors = injectors or []
+        for inj in self.injectors:
+            inj.install(self.system)
+        self.ticks = 0
+        self.metrics: Dict[str, Any] = {}
+
+    def _finished(self) -> bool:
+        s = self.system
+        if s.order_source.generated < self.cfg.n_tasks:
+            return False
+        tasks = s.env.world.tasks.values()
+        if all(r.status in (TaskStatus.DONE, TaskStatus.FAILED) for r in tasks):
+            return True
+        # все роботы сломаны: дальше ничего не изменится
+        return all(r.phase == Phase.BROKEN for r in s.robots.values())
+
+    def run(self) -> Dict[str, Any]:
+        env = self.system.env
+        now = 0
+        for now in range(self.cfg.max_ticks):
+            env.now = now
+            env.tracer.now = now
+            for inj in self.injectors:
+                inj.on_tick(self.system, now)
+            env.bus.deliver(now)
+            for agent in self.system.agents:
+                agent.step(now)
+            if self._finished():
+                break
+        self.ticks = now + 1
+        self.metrics = compute_metrics(self.system, self.ticks)
+        return self.metrics
+
+##### mas\sim\metrics.py
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+from ..domain.tasks import TaskStatus
+
+
+def _mean(xs: List[float]) -> Optional[float]:
+    return sum(xs) / len(xs) if xs else None
+
+
+def _jain(xs: List[float]) -> float:
+    """Индекс справедливости Джайна: 1.0 = полностью равномерно, 1/n = всё у одного."""
+    s2 = sum(x * x for x in xs)
+    return (sum(xs) ** 2) / (len(xs) * s2) if s2 > 0 else 1.0
+
+
+def compute_metrics(system, ticks: int) -> Dict[str, Any]:
+    env = system.env
+    stats = env.bus.stats
+    recs = list(env.world.tasks.values())
+    done = [r for r in recs if r.status == TaskStatus.DONE]
+    flow = sorted(r.completed_at - r.desc.created_at for r in done)
+    on_time = [r for r in done if r.completed_at <= r.desc.deadline]
+    robots = list(system.robots.values())
+    mgr = system.charger_manager
+    violations: Dict[str, int] = {}
+    for v in system.monitor.violations:
+        violations[v["constraint"]] = violations.get(v["constraint"], 0) + 1
+    disp = system.dispatcher
+    cfg = env.cfg
+    lat = sorted(disp.first_assigned[t] - disp.tasks[t].created_at
+                 for t in disp.first_assigned if t in disp.tasks)
+    def _topic(k) -> str:
+        return str(getattr(k, "value", k))
+    # сообщения самого распределения: все task.*, кроме не зависящих от механизма
+    alloc_msgs = sum(v for k, v in stats.by_topic.items()
+                     if _topic(k).startswith("task.")
+                     and _topic(k) not in ("task.new", "task.done",
+                                           "task.received", "task.cancel"))
+    n_done = max(len(done), 1)
+    lat_mean = _mean(lat)
+    coordination_cost = (cfg.cost_alpha * alloc_msgs / n_done
+                         + cfg.cost_beta * (lat_mean or 0.0)
+                         + cfg.cost_gamma * disp.defer_count / n_done)
+    intake = sum(v for k, v in stats.by_topic.items()
+                 if _topic(k) in ("task.new", "task.received"))
+    return {
+        "mechanism": env.allocation.name,
+        "conflict_policy": env.conflict_policy.name,
+        "seed": env.cfg.seed,
+        "ticks": ticks,
+        # --- результат
+        "tasks_total": len(recs),
+        "tasks_done": len(done),
+        "completion_ratio": len(done) / len(recs) if recs else 0.0,
+        "makespan": max((r.completed_at for r in done), default=None),
+        "mean_flow_time": _mean(flow),
+        "p95_flow_time": flow[min(len(flow) - 1, int(0.95 * len(flow)))] if flow else None,
+        "deadline_met_ratio": len(on_time) / len(recs) if recs else 0.0,
+        "resends": disp.resends,
+        "cancels": disp.cancels,
+        "intake_messages": intake,
+        "order_resends": system.order_source.resends,
+        "order_gave_up": system.order_source.gave_up,
+        # --- стоимость координации
+        "messages_sent": stats.sent,
+        "messages_per_done_task": stats.sent / len(done) if done else None,
+        "messages_dropped": stats.dropped,
+        "messages_blocked": stats.blocked,
+        "payload_bytes": stats.payload_bytes,
+        "messages_by_topic": dict(stats.by_topic),
+        "alloc_messages": alloc_msgs,
+        "assign_latency_mean": lat_mean,
+        "assign_latency_p95": lat[min(len(lat) - 1, int(0.95 * len(lat)))] if lat else None,
+        "defers": disp.defer_count,
+        "declines": disp.decline_count,
+        "coordination_cost": coordination_cost,
+        # --- роботы и справедливость
+        "robots_broken": sum(1 for r in robots if r.phase.value == "broken"),
+        "mean_utilization": _mean([r.busy_ticks / max(ticks, 1) for r in robots]),
+        "fairness_jain_tasks": _jain([float(r.tasks_done) for r in robots]),
+        "total_distance": sum(r.distance for r in robots),
+        "charge_wait_mean": _mean([float(w) for w in mgr.wait_times]),
+        "charge_grants": len(mgr.wait_times),
+        # --- надёжность
+        "duplicate_completions": env.world.duplicate_completions,
+        "route_planner_calls": env.tools.route_planner.calls,
+        "violations": violations,
+    }
+
+##### mas\mechanisms\negotiation\agent.py
+
+from .core import ChargingArbiterCore
+from .policy import make_policy
+from .types import CHARGE_CHANNEL
+
+
+class ChargerArbiter:            # ⚠️ наследуйте ваш базовый Agent
+    name = "arbiter"
+
+    def __init__(self, bus, cfg):
+        self.bus, self.cfg = bus, cfg
+        self.core = ChargingArbiterCore(make_policy(cfg.policy, cfg), cfg)
+
+    def step(self, now):
+        out = []
+        for m in self.bus.receive(self.name):                  # ⚠️ ваш метод чтения inbox
+            if m.channel == "telemetry":
+                p = m.payload
+                self.core.observe(m.sender_id, now, p["battery"], p.get("phase") == "CHARGING")
+            elif m.channel == CHARGE_CHANNEL:
+                out += self.core.on_message(m.topic, m.sender_id, m.payload, now)
+        out += self.core.tick(now)
+        for o in out:
+            self.bus.send(CHARGE_CHANNEL, o.topic, self.name, f"robot_{o.rid}", o.payload)  # ⚠️
+
+##### mas\experiments\lr3_grid.py
+
+from __future__ import annotations
+import csv, itertools, math, statistics as st
+from pathlib import Path
+from mas.experiments.lr3_microworld import run
+
+POLICIES = ["none", "fcfs", "priority", "full-norep", "full-nopreempt", "full-noverify", "full", "full-nosanc"]
+FLEET, LAMS, LOSS, SEEDS = [10, 12], [0.10, 0.15, 0.20], [0.0, 0.05, 0.10], range(10)
+METRICS = ["miss_rate", "deaths", "wait_mean", "wait_p95", "wait_max", "slot_util",
+           "jain_tasks", "selfish_adv", "msgs_per_task", "done"]
+T975 = 2.262
+
+
+def main(out="out/exp_lr3"):
+    Path(out).mkdir(parents=True, exist_ok=True)
+    rows = [run(pol, n, lam, p, s) for pol, n, lam, p, s in
+            itertools.product(POLICIES, FLEET, LAMS, LOSS, SEEDS)]
+    with open(f"{out}/raw.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
+
+    groups = {}
+    for r in rows:
+        groups.setdefault((r["policy"], r["N"], r["lam"], r["p"]), []).append(r)
+    with open(f"{out}/summary.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["policy", "N", "lam", "p"] + [f"{m}_{k}" for m in METRICS for k in ("mean", "ci")])
+        for key, g in sorted(groups.items()):
+            line = list(key)
+            for m in METRICS:
+                xs = [x[m] for x in g]
+                ci = T975 * st.stdev(xs) / math.sqrt(len(xs)) if len(xs) > 1 else 0.0
+                line += [round(st.mean(xs), 4), round(ci, 4)]
+            w.writerow(line)
+
+    # парный t-тест (общие seed) full и остальные политики против none
+    with open(f"{out}/paired.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f); w.writerow(["policy", "vs", "N", "lam", "p", "metric", "mean_diff", "t", "signif"])
+        for pol in POLICIES[1:]:
+            for n, lam, p in itertools.product(FLEET, LAMS, LOSS):
+                a = sorted(groups[(pol, n, lam, p)], key=lambda r: r["seed"])
+                b = sorted(groups[("none", n, lam, p)], key=lambda r: r["seed"])
+                for m in ("miss_rate", "deaths", "wait_p95", "selfish_adv"):
+                    d = [x[m] - y[m] for x, y in zip(a, b)]
+                    sd = st.stdev(d)
+                    t = st.mean(d) / (sd / math.sqrt(len(d))) if sd > 0 else 0.0
+                    w.writerow([pol, "none", n, lam, p, m, round(st.mean(d), 4),
+                                round(t, 2), abs(t) > T975])
+    print("done ->", out)
+
+
+if __name__ == "__main__":
+    main()
+
+##### mas\env.py
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .config import ScenarioConfig
+    from .core.bus import MessageBus
+    from .core.tracer import Tracer
+    from .domain.tools import ToolBox
+    from .domain.world import World
+    from .mechanisms.allocation.base import AllocationMechanism
+    from .mechanisms.negotiation.base import ConflictPolicy
+    from .spec.model import MASSpec
+
+
+@dataclass
+class Environment:
+    """Общий контекст: шина, мир, инструменты, подключаемые механизмы."""
+    cfg: "ScenarioConfig"
+    spec: "MASSpec"
+    rng: random.Random            # поток заявок (одинаков для всех механизмов при одном seed)
+    tracer: "Tracer"
+    bus: "MessageBus"
+    world: "World"
+    tools: "ToolBox"
+    allocation: "AllocationMechanism"
+    conflict_policy: "ConflictPolicy"
+    now: int = 0

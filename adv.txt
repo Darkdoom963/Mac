@@ -1,0 +1,39 @@
+﻿
+> mas\experiments\lr3_microworld.py:36:def jain(xs):
+  mas\experiments\lr3_microworld.py:37:    xs = list(xs)
+  mas\experiments\lr3_microworld.py:38:    s2 = sum(x * x for x in xs)
+  mas\experiments\lr3_microworld.py:39:    return (sum(xs) ** 2) / (len(xs) * s2) if s2 > 0 else 1.0
+  mas\experiments\lr3_microworld.py:40:
+  mas\experiments\lr3_microworld.py:41:
+> mas\experiments\lr3_microworld.py:42:def _adv(robots, waits, waits_c):
+  mas\experiments\lr3_microworld.py:43:    """Отношение среднего ожидания честных к эгоистам с учётом умерших в очереди."""
+  mas\experiments\lr3_microworld.py:44:    def m(flag):
+  mas\experiments\lr3_microworld.py:45:        xs = [w for r in robots if r.selfish == flag for w in waits[r.rid] + waits_c[r.rid]]
+  mas\experiments\lr3_microworld.py:46:        return sum(xs) / len(xs) if xs else 0.0
+  mas\experiments\lr3_microworld.py:47:    ms = m(True)
+  mas\experiments\lr3_microworld.py:48:    return m(False) / ms if ms > 0 else 1.0
+  mas\experiments\lr3_microworld.py:49:
+  mas\experiments\lr3_microworld.py:50:
+  mas\experiments\lr3_microworld.py:51:def run(policy: str, n: int, lam: float, p_loss: float, seed: int,
+  mas\experiments\lr3_microworld.py:52:        T_end: int = 1500, cfg: Optional[NegotiationConfig] = None,
+  mas\experiments\lr3_microworld.py:53:        debug: bool = False) -> dict:
+  mas\experiments\lr3_microworld.py:54:    cfg = replace(cfg or NegotiationConfig(), policy=policy)
+  mas\experiments\lr3_microworld.py:55:    # R9: три независимых генератора
+  mas\experiments\lr3_microworld.py:56:    rng_t = random.Random(seed * 3 + 1)
+> mas\experiments\lr3_microworld.py:64:        r = SimRobot(i, sp, rng_r.random() < cfg.selfish_frac, rng_r.randint(3, 10),
+  mas\experiments\lr3_microworld.py:65:                     1.4 * (1 + 0.25 * (sp - 1)), 0.2, rng_r.uniform(0.6, 1.0) * 100.0)
+  mas\experiments\lr3_microworld.py:66:        if core:
+  mas\experiments\lr3_microworld.py:67:            r.client = ChargeClient(i, cfg, r.selfish)
+  mas\experiments\lr3_microworld.py:68:        robots.append(r)
+  mas\experiments\lr3_microworld.py:69:
+  mas\experiments\lr3_microworld.py:70:    inbox = defaultdict(list)
+  mas\experiments\lr3_microworld.py:71:    msgs = Counter()          # "ctrl" - протокол charge, "tel" - телеметрия (не входит в стоимость)
+  mas\experiments\lr3_microworld.py:72:    en = Counter()            # энергобаланс
+  mas\experiments\lr3_microworld.py:73:    waits_c: dict[int, list[float]] = defaultdict(list)   # ожидания умерших в очереди
+  mas\experiments\lr3_microworld.py:74:
+  mas\experiments\lr3_microworld.py:75:    def send(dst, rid, topic, payload, t):
+  mas\experiments\lr3_microworld.py:76:        msgs["tel" if topic == "tel" else "ctrl"] += 1
+  mas\experiments\lr3_microworld.py:77:        lost = rng_b.random() < p_loss          # всегда тянем число -> парность
+  mas\experiments\lr3_microworld.py:78:        if not lost:
+
+
